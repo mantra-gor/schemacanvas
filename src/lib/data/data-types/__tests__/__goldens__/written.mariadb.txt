@@ -1,0 +1,9 @@
+uuid  ->  uuid  ->  UUID
+inet6  ->  inet6  ->  INET6
+inet4  ->  inet4  ->  INET4
+numeric(8,2)  ->  numeric precision 8 scale 2  ->  NUMERIC(8, 2)
+bool  ->  bool  ->  BOOL
+varbinary(20)  ->  varbinary length 20  ->  VARBINARY(20)
+int(10) unsigned  ->  int unsigned  ->  INT UNSIGNED
+json  ->  json  ->  JSON
+vector(4)  ->  vector(4)  ->  VECTOR(4)

@@ -1,0 +1,78 @@
+TABLE dbo.Customers -- People who've bought
+  Id int NOT NULL PK INCREMENT
+  Email nvarchar(256) NOT NULL UNIQUE -- Login name
+  Full Name nvarchar(max)
+  Balance decimal(18,2) NOT NULL DEFAULT 0
+  RowVersion timestamp NOT NULL
+  Active bit NOT NULL
+  CreatedAt datetime2(7) NOT NULL DEFAULT getdate()
+  Total nvarchar(max)
+  Guid uniqueidentifier NOT NULL DEFAULT newid()
+  primary key PK_Customers (Id)
+  unique index UQ_Customers_Email (Email)
+  check ([Balance]>=(0))
+TABLE sales.Orders
+  OrderNo bigint NOT NULL PK
+  Tenant char(4) NOT NULL PK
+  CustomerId int
+  Paid money
+  Photo varbinary(max)
+  primary key PK_Orders (OrderNo, Tenant)
+  index IX_Orders_Customer (CustomerId)
+VIEW sales.OpenOrders
+  OrderNo bigint NOT NULL
+  CustomerId int
+  Email nvarchar(256) NOT NULL
+FK FK_Orders_Customers: Orders.CustomerId -> Customers.Id on delete set null
+USES OpenOrders -> Orders
+USES OpenOrders -> Customers
+
+-- import warnings
+Table "Customers": the expression of computed column "Total" is not kept, and its type is unknown
+Type "Flag" is not kept; its columns use [bit]
+
+-- export
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'dbo')
+BEGIN
+    EXEC('CREATE SCHEMA [dbo]');
+END;
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'sales')
+BEGIN
+    EXEC('CREATE SCHEMA [sales]');
+END;
+
+CREATE TABLE [dbo].[Customers] (
+    [Id] INT IDENTITY(1,1) NOT NULL,
+    [Email] NVARCHAR(256) NOT NULL,
+    [Full Name] NVARCHAR(MAX),
+    [Balance] DECIMAL(18, 2) NOT NULL DEFAULT 0,
+    [RowVersion] TIMESTAMP NOT NULL,
+    [Active] BIT NOT NULL,
+    [CreatedAt] DATETIME2(7) NOT NULL DEFAULT getdate(),
+    [Total] NVARCHAR(MAX),
+    [Guid] UNIQUEIDENTIFIER NOT NULL DEFAULT newid(),
+    CONSTRAINT [PK_Customers] PRIMARY KEY ([Id]),
+    CHECK (([Balance]>=(0)))
+);
+EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'People who''ve bought', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'Customers';
+EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'Login name', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'Customers', @level2type = N'COLUMN', @level2name = N'Email';
+CREATE UNIQUE INDEX [UQ_Customers_Email] ON [dbo].[Customers] ([Email]);
+
+CREATE TABLE [sales].[Orders] (
+    [OrderNo] BIGINT NOT NULL,
+    [Tenant] CHAR(4) NOT NULL,
+    [CustomerId] INT,
+    [Paid] MONEY,
+    [Photo] VARBINARY(MAX),
+    CONSTRAINT [PK_Orders] PRIMARY KEY ([OrderNo], [Tenant])
+);
+CREATE INDEX [IX_Orders_Customer] ON [sales].[Orders] ([CustomerId]);
+
+-- Views not exported (no stored definition): sales.OpenOrders
+
+-- Foreign key constraints
+-- Schema: sales
+ALTER TABLE [sales].[Orders] ADD CONSTRAINT [FK_Orders_Customers] FOREIGN KEY([CustomerId]) REFERENCES [dbo].[Customers]([Id]) ON DELETE SET NULL;
+
+-- export warnings
+Views are not exported because the diagram does not store their definitions: sales.OpenOrders.

@@ -1,0 +1,40 @@
+datetime  ->  DATETIME
+datetime2  ->  DATETIME2
+nvarchar  ->  NVARCHAR(255)  (with a warning)
+varchar2  ->  NVARCHAR(MAX)
+number  ->  DECIMAL(18, 0)
+int unsigned  ->  BIGINT
+tinyint  ->  TINYINT
+mediumtext  ->  NVARCHAR(MAX)
+longtext  ->  NVARCHAR(MAX)
+blob  ->  VARBINARY(MAX)
+uniqueidentifier  ->  UNIQUEIDENTIFIER
+bytea  ->  VARBINARY(MAX)
+timestamptz  ->  DATETIMEOFFSET
+jsonb  ->  NVARCHAR(MAX)  (with a warning)
+string  ->  NVARCHAR(MAX)
+int64  ->  BIGINT
+float64  ->  FLOAT
+bool  ->  BIT
+boolean  ->  BIT
+uuid  ->  UNIQUEIDENTIFIER
+serial  ->  INT IDENTITY(1,1) NOT NULL
+double  ->  FLOAT
+clob  ->  NVARCHAR(MAX)
+bit  ->  BIT
+money  ->  MONEY
+foo  ->  [foo]  (with a warning)
+ltree  ->  [ltree]  (with a warning)
+dbo.Flag  ->  [dbo].[Flag]  (with a warning)
+MyType  ->  [MyType]  (with a warning)
+citext  ->  NVARCHAR(MAX)
+hstore  ->  NVARCHAR(MAX)  (with a warning)
+year  ->  SMALLINT  (with a warning)
+enum  ->  NVARCHAR(50)  (with a warning)
+image  ->  IMAGE
+timestamp_ntz  ->  DATETIME2  (with a warning)
+variant  ->  NVARCHAR(MAX)  (with a warning)
+lowcardinality(string)  ->  NVARCHAR(MAX)
+inet  ->  NVARCHAR(45)  (with a warning)
+decimal  ->  DECIMAL
+real  ->  REAL

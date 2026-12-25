@@ -1,0 +1,36 @@
+int(11)  ->  int  ->  INT
+int unsigned  ->  int unsigned  ->  INT UNSIGNED
+bigint(20) unsigned  ->  bigint unsigned  ->  BIGINT UNSIGNED
+int(5) unsigned zerofill  ->  int(5) unsigned zerofill  ->  INT(5) UNSIGNED ZEROFILL
+tinyint(1)  ->  tinyint(1)  ->  TINYINT(1)
+tinyint(4)  ->  tinyint  ->  TINYINT
+TINYINT(1) UNSIGNED  ->  tinyint(1) unsigned  ->  TINYINT(1) UNSIGNED
+decimal(10,2)  ->  decimal precision 10 scale 2  ->  DECIMAL(10, 2)
+decimal(10,2) unsigned  ->  decimal unsigned precision 10 scale 2  ->  DECIMAL(10, 2) UNSIGNED
+decimal unsigned  ->  decimal unsigned  ->  DECIMAL UNSIGNED
+numeric(8)  ->  decimal precision 8  ->  DECIMAL(8)
+double precision  ->  double  ->  DOUBLE
+double(8,3)  ->  double(8,3)  ->  DOUBLE(8,3)
+float(7,4)  ->  float(7,4)  ->  FLOAT(7,4)
+float unsigned  ->  float unsigned  ->  FLOAT UNSIGNED
+datetime(3)  ->  datetime(3)  ->  DATETIME(3)
+timestamp(6)  ->  timestamp(6)  ->  TIMESTAMP(6) NULL
+time(2)  ->  time(2)  ->  TIME(2)
+varchar(80)  ->  varchar length 80  ->  VARCHAR(80)
+binary(16)  ->  binary length 16  ->  BINARY(16)
+varbinary(20)  ->  varbinary length 20  ->  VARBINARY(20)
+bit(8)  ->  bit(8)  ->  BIT(8)
+set('a','B c')  ->  set('a','B c')  ->  SET('a', 'B c')
+enum('x','Y')  ->  items_val  ->  ENUM('x', 'Y')
+enum('it''s','a,b','(c)')  ->  items_val  ->  ENUM('it''s', 'a,b', '(c)')
+bool  ->  boolean  ->  BOOLEAN
+integer  ->  int  ->  INT
+nvarchar(50)  ->  nvarchar(50)  ->  VARCHAR(50)
+national varchar(20)  ->  varchar length 20  ->  VARCHAR(20)
+year(4)  ->  year(4)  ->  YEAR(4)
+year  ->  year  ->  YEAR
+longtext  ->  longtext  ->  LONGTEXT
+mediumblob  ->  mediumblob  ->  MEDIUMBLOB
+json  ->  json  ->  JSON
+geometry  ->  geometry  ->  GEOMETRY
+vector(4)  ->  vector(4)  ->  VECTOR(4)

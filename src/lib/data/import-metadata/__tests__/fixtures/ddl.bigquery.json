@@ -1,0 +1,73 @@
+{
+  "database_name": "my-project.shop",
+  "tables": [
+    {
+      "schema": "shop",
+      "table": "customers",
+      "type": "BASE TABLE",
+      "sql": "CREATE TABLE `my-project.shop.customers`\n(\n  id INT64 NOT NULL,\n  email STRING(256) NOT NULL OPTIONS(description=\"Login \\\"name\\\"; unique\"),\n  name STRING DEFAULT 'O\\'Brien',\n  balance NUMERIC(12, 2) DEFAULT 0,\n  created TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),\n  address STRUCT<street STRING OPTIONS(description=\"with number\"), city STRING NOT NULL, geo GEOGRAPHY>,\n  tags ARRAY<STRING>,\n  visits ARRAY<STRUCT<at TIMESTAMP, page STRING>>,\n  PRIMARY KEY (id) NOT ENFORCED\n)\nPARTITION BY DATE(created)\nCLUSTER BY email\nOPTIONS(\n  description=\"People who've bought\"\n);"
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "type": "BASE TABLE",
+      "sql": "CREATE TABLE `my-project.shop.orders`\n(\n  order_no INT64 NOT NULL,\n  tenant STRING NOT NULL,\n  customer_id INT64,\n  total BIGNUMERIC,\n  PRIMARY KEY (order_no, tenant) NOT ENFORCED,\n  FOREIGN KEY (customer_id) REFERENCES `my-project.shop.customers`(id) NOT ENFORCED\n);"
+    },
+    {
+      "schema": "shop",
+      "table": "open_orders",
+      "type": "VIEW",
+      "sql": "CREATE VIEW `my-project.shop.open_orders`\nAS SELECT o.order_no, c.email FROM `my-project.shop.orders` o JOIN `my-project.shop.customers` c ON c.id = o.customer_id;"
+    }
+  ],
+  "columns": [
+    {
+      "schema": "shop",
+      "table": "open_orders",
+      "name": "order_no",
+      "ordinal_position": 1,
+      "type": "INT64",
+      "nullable": true
+    },
+    {
+      "schema": "shop",
+      "table": "open_orders",
+      "name": "email",
+      "ordinal_position": 2,
+      "type": "STRING",
+      "nullable": true
+    }
+  ],
+  "pk_info": [
+    {
+      "schema": "shop",
+      "table": "customers",
+      "column": "id",
+      "position": 1
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "column": "order_no",
+      "position": 1
+    },
+    {
+      "schema": "shop",
+      "table": "orders",
+      "column": "tenant",
+      "position": 2
+    }
+  ],
+  "fk_info": [
+    {
+      "schema": "shop",
+      "table": "orders",
+      "foreign_key_name": "orders.fk$1",
+      "column": "customer_id",
+      "position": 1,
+      "reference_schema": "shop",
+      "reference_table": "customers",
+      "reference_column": "id"
+    }
+  ]
+}

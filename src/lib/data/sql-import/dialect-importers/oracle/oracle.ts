@@ -1,0 +1,640 @@
+import { generateId } from '@/lib/utils';
+import type {
+    SQLParserResult,
+    SQLTable,
+    SQLColumn,
+    SQLIndex,
+    SQLForeignKey,
+} from '../../common';
+
+import { normalizeOracleIdentifier } from './oracle-common';
+
+/**
+ * Manual parsing of ALTER TABLE ADD CONSTRAINT statements for Oracle
+ */
+function parseAlterTableAddConstraint(statements: string[]): SQLForeignKey[] {
+    const fkData: SQLForeignKey[] = [];
+
+    // Oracle ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY pattern
+    const alterTableRegex =
+        /ALTER\s+TABLE\s+"?(\w+)"?(?:\."?(\w+)"?)?\s+ADD\s+CONSTRAINT\s+"?(\w+)"?\s+FOREIGN\s+KEY\s*\("?([^")]+)"?\)\s*REFERENCES\s+"?(\w+)"?(?:\."?(\w+)"?)?\s*\("?([^")]+)"?\)/i;
+
+    for (const stmt of statements) {
+        const match = stmt.match(alterTableRegex);
+        if (match) {
+            const [
+                ,
+                sourceSchemaOrTable,
+                sourceTableIfSchema,
+                constraintName,
+                sourceColumn,
+                targetSchemaOrTable,
+                targetTableIfSchema,
+                targetColumn,
+            ] = match;
+
+            // Handle both schema.table and just table formats
+            let sourceSchema = '';
+            let sourceTable = '';
+            let targetSchema = '';
+            let targetTable = '';
+
+            // If second group is empty, first group is the table name
+            if (!sourceTableIfSchema) {
+                sourceTable = sourceSchemaOrTable;
+            } else {
+                sourceSchema = sourceSchemaOrTable;
+                sourceTable = sourceTableIfSchema;
+            }
+
+            if (!targetTableIfSchema) {
+                targetTable = targetSchemaOrTable;
+            } else {
+                targetSchema = targetSchemaOrTable;
+                targetTable = targetTableIfSchema;
+            }
+
+            fkData.push({
+                name: normalizeOracleIdentifier(constraintName),
+                sourceTable: normalizeOracleIdentifier(sourceTable),
+                sourceSchema: normalizeOracleIdentifier(sourceSchema),
+                sourceColumn: normalizeOracleIdentifier(sourceColumn),
+                targetTable: normalizeOracleIdentifier(targetTable),
+                targetSchema: normalizeOracleIdentifier(targetSchema),
+                targetColumn: normalizeOracleIdentifier(targetColumn),
+                sourceTableId: '', // Will be filled by linkRelationships
+                targetTableId: '', // Will be filled by linkRelationships
+            });
+        }
+    }
+
+    return fkData;
+}
+
+/**
+ * Map Oracle data type strings to normalized types
+ */
+function normalizeOracleDataType(dataType: string): string {
+    const lowerType = dataType.toLowerCase().trim();
+
+    switch (lowerType) {
+        // Character types
+        case 'varchar2':
+        case 'varchar':
+            return 'varchar2';
+        case 'nvarchar2':
+            return 'nvarchar2';
+        case 'char':
+            return 'char';
+        case 'nchar':
+            return 'nchar';
+        case 'clob':
+            return 'clob';
+        case 'nclob':
+            return 'nclob';
+        case 'long':
+            return 'long';
+
+        // Numeric types
+        case 'number':
+        case 'numeric':
+        case 'decimal':
+            return 'number';
+        case 'integer':
+        case 'int':
+            return 'integer';
+        case 'smallint':
+            return 'smallint';
+        case 'float':
+            return 'float';
+        case 'binary_float':
+            return 'binary_float';
+        case 'binary_double':
+            return 'binary_double';
+        case 'real':
+            return 'real';
+
+        // Date/Time types
+        case 'date':
+            return 'date';
+        case 'timestamp':
+            return 'timestamp';
+        case 'timestamp with time zone':
+        case 'timestamp with local time zone':
+            return 'timestamp';
+        case 'interval year to month':
+        case 'interval day to second':
+            return 'interval';
+
+        // Binary types
+        case 'blob':
+            return 'blob';
+        case 'raw':
+            return 'raw';
+        case 'long raw':
+            return 'long raw';
+        case 'bfile':
+            return 'bfile';
+
+        // Other types
+        case 'rowid':
+            return 'rowid';
+        case 'urowid':
+            return 'urowid';
+        case 'xmltype':
+            return 'xmltype';
+        case 'json':
+            return 'json';
+        case 'boolean':
+            return 'boolean';
+
+        default:
+            return dataType;
+    }
+}
+
+/**
+ * Manual parsing of CREATE TABLE statements
+ */
+function parseCreateTableManually(
+    statement: string,
+    tables: SQLTable[],
+    tableMap: Record<string, string>,
+    relationships: SQLForeignKey[]
+): void {
+    // Extract table name and schema (handling quoted identifiers)
+    const tableMatch = statement.match(
+        /CREATE\s+TABLE\s+"?(\w+)"?(?:\."?(\w+)"?)?\s*\(/i
+    );
+    if (!tableMatch) return;
+
+    let schema = '';
+    let tableName = '';
+
+    // If we have two captures, first is schema, second is table
+    if (tableMatch[2]) {
+        schema = normalizeOracleIdentifier(tableMatch[1]);
+        tableName = normalizeOracleIdentifier(tableMatch[2]);
+    } else {
+        tableName = normalizeOracleIdentifier(tableMatch[1]);
+    }
+
+    // Generate table ID
+    const tableId = generateId();
+    const tableKey = schema ? `${schema}.${tableName}` : tableName;
+    tableMap[tableKey] = tableId;
+    tableMap[tableName] = tableId; // Also map by table name only
+
+    // Extract column definitions
+    const columns: SQLColumn[] = [];
+    const indexes: SQLIndex[] = [];
+
+    // Find the content between the parentheses
+    const tableContentMatch = statement.match(
+        /CREATE\s+TABLE\s+[^(]+\(([\s\S]*)\)\s*(?:TABLESPACE|STORAGE|PCTFREE|$)/i
+    );
+    if (!tableContentMatch) return;
+
+    const tableContent = tableContentMatch[1];
+
+    // Split table content by commas but not within parentheses
+    const parts = [];
+    let current = '';
+    let parenDepth = 0;
+
+    for (let i = 0; i < tableContent.length; i++) {
+        const char = tableContent[i];
+        if (char === '(') parenDepth++;
+        else if (char === ')') parenDepth--;
+        else if (char === ',' && parenDepth === 0) {
+            parts.push(current.trim());
+            current = '';
+            continue;
+        }
+        current += char;
+    }
+    if (current.trim()) parts.push(current.trim());
+
+    // Process each part (column or constraint)
+    for (const part of parts) {
+        // Handle standalone FOREIGN KEY definitions (without CONSTRAINT keyword)
+        if (part.match(/^\s*FOREIGN\s+KEY/i)) {
+            const fkMatch = part.match(
+                /FOREIGN\s+KEY\s*\("?([^")]+)"?\)\s+REFERENCES\s+"?(\w+)"?(?:\."?(\w+)"?)?\s*\("?([^")]+)"?\)/i
+            );
+            if (fkMatch) {
+                const [
+                    ,
+                    sourceCol,
+                    targetSchemaOrTable,
+                    targetTableIfSchema,
+                    targetCol,
+                ] = fkMatch;
+                relationships.push({
+                    name: `FK_${tableName}_${normalizeOracleIdentifier(sourceCol)}`,
+                    sourceTable: tableName,
+                    sourceSchema: schema,
+                    sourceColumn: normalizeOracleIdentifier(sourceCol),
+                    targetTable: normalizeOracleIdentifier(
+                        targetTableIfSchema || targetSchemaOrTable
+                    ),
+                    targetSchema: targetTableIfSchema
+                        ? normalizeOracleIdentifier(targetSchemaOrTable)
+                        : '',
+                    targetColumn: normalizeOracleIdentifier(targetCol),
+                    sourceTableId: tableId,
+                    targetTableId: '', // Will be filled later
+                });
+            }
+            continue;
+        }
+
+        // Handle standalone PRIMARY KEY definitions
+        if (part.match(/^\s*PRIMARY\s+KEY/i)) {
+            const pkColumnsMatch = part.match(
+                /PRIMARY\s+KEY\s*\(([\s\S]+?)\)/i
+            );
+            if (pkColumnsMatch) {
+                const pkColumns = pkColumnsMatch[1]
+                    .split(',')
+                    .map((c) => normalizeOracleIdentifier(c.trim()));
+                const isSingleColumnPK = pkColumns.length === 1;
+                pkColumns.forEach((col) => {
+                    const column = columns.find(
+                        (c) => c.name.toUpperCase() === col.toUpperCase()
+                    );
+                    if (column) {
+                        column.primaryKey = true;
+                        // Only mark as unique if single-column PK
+                        if (isSingleColumnPK) {
+                            column.unique = true;
+                        }
+                    }
+                });
+            }
+            continue;
+        }
+
+        // Handle constraint definitions
+        if (part.match(/^\s*CONSTRAINT/i)) {
+            const constraintMatch = part.match(
+                /CONSTRAINT\s+"?(\w+)"?\s+(PRIMARY\s+KEY|UNIQUE|FOREIGN\s+KEY)/i
+            );
+            if (constraintMatch) {
+                const [, constraintName, constraintType] = constraintMatch;
+
+                if (constraintType.match(/PRIMARY\s+KEY/i)) {
+                    // Extract columns from PRIMARY KEY constraint
+                    const pkColumnsMatch = part.match(
+                        /PRIMARY\s+KEY\s*\(([\s\S]+?)\)/i
+                    );
+                    if (pkColumnsMatch) {
+                        const pkColumns = pkColumnsMatch[1]
+                            .split(',')
+                            .map((c) => normalizeOracleIdentifier(c.trim()));
+                        const isSingleColumnPK = pkColumns.length === 1;
+                        pkColumns.forEach((col) => {
+                            const column = columns.find(
+                                (c) =>
+                                    c.name.toUpperCase() === col.toUpperCase()
+                            );
+                            if (column) {
+                                column.primaryKey = true;
+                                // Only mark as unique if single-column PK
+                                if (isSingleColumnPK) {
+                                    column.unique = true;
+                                }
+                            }
+                        });
+                    }
+                } else if (constraintType === 'UNIQUE') {
+                    // Extract columns from UNIQUE constraint
+                    const uniqueColumnsMatch = part.match(
+                        /UNIQUE\s*\(([\s\S]+?)\)/i
+                    );
+                    if (uniqueColumnsMatch) {
+                        const uniqueColumns = uniqueColumnsMatch[1]
+                            .split(',')
+                            .map((c) => normalizeOracleIdentifier(c.trim()));
+                        indexes.push({
+                            name: normalizeOracleIdentifier(constraintName),
+                            columns: uniqueColumns,
+                            unique: true,
+                        });
+                    }
+                } else if (constraintType.match(/FOREIGN\s+KEY/i)) {
+                    // Parse foreign key constraint
+                    const fkMatch = part.match(
+                        /FOREIGN\s+KEY\s*\("?([^")]+)"?\)\s+REFERENCES\s+"?(\w+)"?(?:\."?(\w+)"?)?\s*\("?([^")]+)"?\)/i
+                    );
+                    if (fkMatch) {
+                        const [
+                            ,
+                            sourceCol,
+                            targetSchemaOrTable,
+                            targetTableIfSchema,
+                            targetCol,
+                        ] = fkMatch;
+                        relationships.push({
+                            name: normalizeOracleIdentifier(constraintName),
+                            sourceTable: tableName,
+                            sourceSchema: schema,
+                            sourceColumn: normalizeOracleIdentifier(sourceCol),
+                            targetTable: normalizeOracleIdentifier(
+                                targetTableIfSchema || targetSchemaOrTable
+                            ),
+                            targetSchema: targetTableIfSchema
+                                ? normalizeOracleIdentifier(targetSchemaOrTable)
+                                : '',
+                            targetColumn: normalizeOracleIdentifier(targetCol),
+                            sourceTableId: tableId,
+                            targetTableId: '', // Will be filled later
+                        });
+                    }
+                }
+            }
+            continue;
+        }
+
+        // Parse column definition
+        // Handle Oracle format: column_name datatype(args) [constraints]
+        const columnMatch = part.match(
+            /^\s*"?(\w+)"?\s+(\w+)(?:\s*\(\s*(\d+(?:\s*,\s*\d+)?)\s*\))?(.*)$/i
+        );
+
+        if (columnMatch) {
+            const [, colName, baseType, typeArgs, rest] = columnMatch;
+
+            if (
+                colName &&
+                !colName.match(/^(PRIMARY|FOREIGN|UNIQUE|CHECK|CONSTRAINT)$/i)
+            ) {
+                // Check for inline foreign key
+                const inlineFkMatch = rest?.match(
+                    /REFERENCES\s+"?(\w+)"?(?:\."?(\w+)"?)?\s*\("?([^")]+)"?\)/i
+                );
+
+                if (inlineFkMatch) {
+                    const [
+                        ,
+                        targetSchemaOrTable,
+                        targetTableIfSchema,
+                        targetCol,
+                    ] = inlineFkMatch;
+                    relationships.push({
+                        name: `FK_${tableName}_${normalizeOracleIdentifier(colName)}`,
+                        sourceTable: tableName,
+                        sourceSchema: schema,
+                        sourceColumn: normalizeOracleIdentifier(colName),
+                        targetTable: normalizeOracleIdentifier(
+                            targetTableIfSchema || targetSchemaOrTable
+                        ),
+                        targetSchema: targetTableIfSchema
+                            ? normalizeOracleIdentifier(targetSchemaOrTable)
+                            : '',
+                        targetColumn: normalizeOracleIdentifier(targetCol),
+                        sourceTableId: tableId,
+                        targetTableId: '', // Will be filled later
+                    });
+                }
+
+                const isPrimaryKey = !!rest?.match(/PRIMARY\s+KEY/i);
+                const isNotNull = !!rest?.match(/NOT\s+NULL/i);
+                const isIdentity =
+                    !!rest?.match(
+                        /GENERATED\s+(?:ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY/i
+                    ) || !!rest?.match(/AUTO_INCREMENT/i);
+                const isUnique = !!rest?.match(/UNIQUE/i);
+                const defaultMatch = rest?.match(/DEFAULT\s+([^,\s]+)/i);
+
+                // Parse type arguments
+                let parsedTypeArgs:
+                    | { length?: number; precision?: number; scale?: number }
+                    | undefined;
+                if (typeArgs) {
+                    const args = typeArgs
+                        .split(',')
+                        .map((a) => parseInt(a.trim()));
+                    if (args.length === 1) {
+                        parsedTypeArgs = { length: args[0] };
+                    } else if (args.length >= 2) {
+                        parsedTypeArgs = { precision: args[0], scale: args[1] };
+                    }
+                }
+
+                const column: SQLColumn = {
+                    name: normalizeOracleIdentifier(colName),
+                    type: normalizeOracleDataType(baseType.trim()),
+                    nullable: !isNotNull && !isPrimaryKey,
+                    primaryKey: isPrimaryKey,
+                    unique: isUnique,
+                    increment: isIdentity,
+                    default: defaultMatch ? defaultMatch[1].trim() : undefined,
+                };
+
+                if (parsedTypeArgs) {
+                    column.typeArgs = parsedTypeArgs;
+                }
+
+                columns.push(column);
+            }
+        }
+    }
+
+    // Add the table
+    tables.push({
+        id: tableId,
+        name: tableName,
+        schema: schema || undefined,
+        columns,
+        indexes,
+        order: tables.length,
+    });
+}
+
+/**
+ * Parse Oracle DDL scripts and extract database structure
+ * @param sqlContent Oracle DDL content as string
+ * @returns Parsed structure including tables, columns, and relationships
+ */
+export async function fromOracle(sqlContent: string): Promise<SQLParserResult> {
+    const tables: SQLTable[] = [];
+    const relationships: SQLForeignKey[] = [];
+    const tableMap: Record<string, string> = {}; // Maps table name to its ID
+
+    try {
+        // First, split by semicolon for Oracle
+        const statements = sqlContent
+            .split(';')
+            .filter((stmt) => stmt.trim().length > 0);
+
+        // Handle ALTER TABLE statements for foreign keys
+        const alterTableStatements = statements.filter(
+            (stmt) =>
+                stmt.trim().toUpperCase().includes('ALTER TABLE') &&
+                stmt.toUpperCase().includes('FOREIGN KEY')
+        );
+
+        if (alterTableStatements.length > 0) {
+            const fkData = parseAlterTableAddConstraint(alterTableStatements);
+            relationships.push(...fkData);
+        }
+
+        // Parse CREATE TABLE statements manually first
+        const createTableStatements = statements.filter((stmt) =>
+            stmt.trim().toUpperCase().includes('CREATE TABLE')
+        );
+
+        for (const stmt of createTableStatements) {
+            parseCreateTableManually(stmt, tables, tableMap, relationships);
+        }
+
+        // Parse CREATE INDEX statements manually
+        const createIndexStatements = statements.filter(
+            (stmt) =>
+                stmt.trim().toUpperCase().includes('CREATE') &&
+                stmt.trim().toUpperCase().includes('INDEX') &&
+                !stmt.trim().toUpperCase().includes('CREATE TABLE')
+        );
+
+        for (const stmt of createIndexStatements) {
+            // Handle both schema-qualified and non-qualified index names
+            // Format: CREATE [UNIQUE] INDEX [schema.]index_name ON [schema.]table_name(columns)
+            const indexMatch = stmt.match(
+                /CREATE\s+(UNIQUE\s+)?INDEX\s+(?:"?(\w+)"?\.)?"?(\w+)"?\s+ON\s+"?(\w+)"?(?:\."?(\w+)"?)?\s*\(([^)]+)\)/i
+            );
+            if (indexMatch) {
+                const [
+                    ,
+                    unique,
+                    ,
+                    indexName,
+                    schemaOrTable,
+                    tableIfSchema,
+                    columnsStr,
+                ] = indexMatch;
+
+                const targetTable = tableIfSchema || schemaOrTable;
+                const targetSchema = tableIfSchema ? schemaOrTable : '';
+
+                const table = tables.find(
+                    (t) =>
+                        t.name.toUpperCase() === targetTable.toUpperCase() &&
+                        (!targetSchema ||
+                            t.schema?.toUpperCase() ===
+                                targetSchema.toUpperCase())
+                );
+
+                if (table) {
+                    const columns = columnsStr
+                        .split(',')
+                        .map((c) => normalizeOracleIdentifier(c.trim()));
+
+                    // Check if this index already exists
+                    const existingIndex = table.indexes.find(
+                        (i) =>
+                            i.name.toUpperCase() ===
+                            normalizeOracleIdentifier(indexName).toUpperCase()
+                    );
+                    if (!existingIndex) {
+                        table.indexes.push({
+                            name: normalizeOracleIdentifier(indexName),
+                            columns,
+                            unique: !!unique,
+                        });
+                    }
+                }
+            }
+        }
+
+        // Link relationships to ensure all targetTableId and sourceTableId fields are filled
+        const validRelationships = linkRelationships(
+            tables,
+            relationships,
+            tableMap
+        );
+
+        // Sort tables by order
+        const sortedTables = [...tables];
+        sortedTables.sort((a, b) => a.order - b.order);
+
+        return {
+            tables: sortedTables,
+            relationships: validRelationships,
+        };
+    } catch (error) {
+        console.error('Error parsing Oracle DDL:', error);
+        throw new Error(`Error parsing Oracle DDL: ${error}`);
+    }
+}
+
+/**
+ * Post-process the tables and relationships to ensure all targetTableId and sourceTableId fields are filled
+ */
+function linkRelationships(
+    tables: SQLTable[],
+    relationships: SQLForeignKey[],
+    tableMap: Record<string, string>
+): SQLForeignKey[] {
+    // First, ensure all table keys are normalized
+    const normalizedTableMap: Record<string, string> = {};
+    for (const [key, id] of Object.entries(tableMap)) {
+        normalizedTableMap[key.toUpperCase()] = id;
+
+        // Also add without schema for fallback
+        if (key.includes('.')) {
+            const tableName = key.split('.')[1];
+            normalizedTableMap[tableName.toUpperCase()] = id;
+        }
+    }
+
+    // Add all tables to the normalized map
+    for (const table of tables) {
+        if (table.schema) {
+            const tableKey = `${table.schema}.${table.name}`;
+            normalizedTableMap[tableKey.toUpperCase()] = table.id;
+        }
+        normalizedTableMap[table.name.toUpperCase()] = table.id;
+    }
+
+    // Process all relationships
+    const validRelationships = relationships.filter((rel) => {
+        // Normalize keys for lookup
+        const sourceTableKey = rel.sourceSchema
+            ? `${rel.sourceSchema}.${rel.sourceTable}`
+            : rel.sourceTable;
+        const targetTableKey = rel.targetSchema
+            ? `${rel.targetSchema}.${rel.targetTable}`
+            : rel.targetTable;
+
+        // Get the source table ID if it's not already set
+        if (!rel.sourceTableId || rel.sourceTableId === '') {
+            const sourceId =
+                normalizedTableMap[sourceTableKey.toUpperCase()] ||
+                normalizedTableMap[rel.sourceTable.toUpperCase()];
+
+            if (sourceId) {
+                rel.sourceTableId = sourceId;
+            } else {
+                return false;
+            }
+        }
+
+        // Get the target table ID
+        if (!rel.targetTableId || rel.targetTableId === '') {
+            const targetId =
+                normalizedTableMap[targetTableKey.toUpperCase()] ||
+                normalizedTableMap[rel.targetTable.toUpperCase()];
+
+            if (targetId) {
+                rel.targetTableId = targetId;
+            } else {
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    return validRelationships;
+}

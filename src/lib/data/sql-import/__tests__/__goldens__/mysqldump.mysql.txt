@@ -1,0 +1,88 @@
+TABLE customer -- Customers; all
+  id bigint unsigned NOT NULL PK INCREMENT
+  name varchar(50) NOT NULL -- It's; a name
+  kind customer_kind NOT NULL DEFAULT 'a;b'
+  tags set('x','y')
+  price decimal unsigned(10,2)
+  bal int(10) unsigned zerofill
+  at datetime(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+  pt point NOT NULL
+  j json
+  g int
+  index sp (pt) spatial
+  index part (name)
+  index ft (name) fulltext
+TABLE log
+  id int NOT NULL PK
+  d date NOT NULL PK
+  primary key (id, d)
+TABLE order
+  a int NOT NULL PK
+  b int NOT NULL PK
+  customer_id bigint unsigned NOT NULL
+  qty int
+  primary key (b, a)
+  index fk_c (customer_id)
+  check (`qty` > 0)
+  check (`qty` < 100)
+VIEW v_orders
+  a int NOT NULL
+  b int NOT NULL
+  customer_name varchar(50) NOT NULL -- It's; a name
+  n text
+VIEW v_top
+  customer_name varchar(50) NOT NULL -- It's; a name
+  n text
+FK fk_c: order.customer_id -> customer.id on delete cascade on update restrict
+USES v_orders -> order
+USES v_orders -> customer
+USES v_top -> v_orders
+TYPE customer_kind (a;b | c'd)
+
+-- import warnings
+Table "customer": the expression of computed column "g" is not kept
+Index "fn" on table "customer" does not name plain columns and was skipped
+Table "log": PARTITION BY is not kept in the diagram
+
+-- export
+CREATE TABLE `customer` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(50) NOT NULL COMMENT 'It''s; a name',
+    `kind` ENUM('a;b', 'c''d') NOT NULL DEFAULT 'a;b',
+    `tags` SET('x', 'y'),
+    `price` DECIMAL(10, 2) UNSIGNED,
+    `bal` INT(10) UNSIGNED ZEROFILL,
+    `at` DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    `pt` POINT NOT NULL,
+    `j` JSON,
+    `g` INT,
+    PRIMARY KEY (`id`)
+) COMMENT='Customers; all';
+CREATE SPATIAL INDEX `sp` ON `customer` (`pt`);
+CREATE INDEX `part` ON `customer` (`name`);
+CREATE FULLTEXT INDEX `ft` ON `customer` (`name`);
+
+CREATE TABLE `log` (
+    `id` INT NOT NULL,
+    `d` DATE NOT NULL,
+    PRIMARY KEY (`id`, `d`)
+);
+
+CREATE TABLE `order` (
+    `a` INT NOT NULL,
+    `b` INT NOT NULL,
+    `customer_id` BIGINT UNSIGNED NOT NULL,
+    `qty` INT,
+    PRIMARY KEY (`b`, `a`),
+    CHECK ((`qty` > 0)),
+    CHECK ((`qty` < 100))
+);
+CREATE INDEX `fk_c` ON `order` (`customer_id`);
+
+-- Views not exported (no stored definition): v_orders, v_top
+
+-- Foreign key constraints
+ALTER TABLE `order` ADD CONSTRAINT `fk_c` FOREIGN KEY(`customer_id`) REFERENCES `customer`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+-- export warnings
+Views are not exported because the diagram does not store their definitions: v_orders, v_top.

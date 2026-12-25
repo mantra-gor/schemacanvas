@@ -1,0 +1,455 @@
+/*
+ * The look of SchemaCanvas: colours, fonts and corners.
+ *
+ * To change colours, edit this file. Nothing else has to change:
+ *
+ *   1. PALETTE      the colours themselves. A new value here changes every
+ *                   place that uses the colour, in both themes.
+ *   2. LIGHT THEME  which palette colour is used for what.
+ *   3. DARK THEME   the same names again, for the dark theme.
+ *
+ * Components only use the names of parts 2 and 3 ("bg-canvas",
+ * "text-muted-foreground"), never a palette colour or a colour value. The
+ * code editor, the tab icon, exported pictures and the colours people give
+ * to tables follow this file as well. `npm run lint` and
+ * src/__tests__/theme.test.ts report colours that are written elsewhere.
+ */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@xyflow/react/dist/style.css' layer(components);
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+@theme static {
+    /* Only the colours below exist: Tailwind's own ones are switched off. */
+    --color-*: initial;
+
+    /* ------------------------------------------------------------------
+     * 1. PALETTE
+     * ------------------------------------------------------------------ */
+
+    --color-black: #000000;
+    --color-white: #ffffff;
+
+    --color-charcoal-50: #f1f2f3;
+    --color-charcoal-100: #e3e5e8;
+    --color-charcoal-200: #c8cad0;
+    --color-charcoal-300: #acb0b9;
+    --color-charcoal-400: #9195a1;
+    --color-charcoal-500: #757b8a;
+    --color-charcoal-600: #5e626e;
+    --color-charcoal-700: #464a53;
+    --color-charcoal-800: #2f3137;
+    --color-charcoal-900: #17191c;
+    --color-charcoal-950: #101113;
+
+    --color-electric-aqua-50: #e5fdff;
+    --color-electric-aqua-100: #ccfbff;
+    --color-electric-aqua-200: #99f7ff;
+    --color-electric-aqua-300: #66f2ff;
+    --color-electric-aqua-400: #33eeff;
+    --color-electric-aqua-500: #00eaff;
+    --color-electric-aqua-600: #00bbcc;
+    --color-electric-aqua-700: #008c99;
+    --color-electric-aqua-800: #005e66;
+    --color-electric-aqua-900: #002f33;
+    --color-electric-aqua-950: #002124;
+
+    --color-burnt-peach-50: #feebe6;
+    --color-burnt-peach-100: #fdd8ce;
+    --color-burnt-peach-200: #fcb19c;
+    --color-burnt-peach-300: #fa8a6b;
+    --color-burnt-peach-400: #f96339;
+    --color-burnt-peach-500: #f73c08;
+    --color-burnt-peach-600: #c63006;
+    --color-burnt-peach-700: #942405;
+    --color-burnt-peach-800: #631803;
+    --color-burnt-peach-900: #310c02;
+    --color-burnt-peach-950: #230801;
+
+    --color-tuscan-sun-50: #fef8e6;
+    --color-tuscan-sun-100: #fdf1ce;
+    --color-tuscan-sun-200: #fce29c;
+    --color-tuscan-sun-300: #fad46b;
+    --color-tuscan-sun-400: #f9c639;
+    --color-tuscan-sun-500: #f7b708;
+    --color-tuscan-sun-600: #c69306;
+    --color-tuscan-sun-700: #946e05;
+    --color-tuscan-sun-800: #634903;
+    --color-tuscan-sun-900: #312502;
+    --color-tuscan-sun-950: #231a01;
+
+    --color-soft-blush-50: #ffe5e5;
+    --color-soft-blush-100: #ffcccc;
+    --color-soft-blush-200: #ff9999;
+    --color-soft-blush-300: #ff6666;
+    --color-soft-blush-400: #ff3333;
+    --color-soft-blush-500: #ff0000;
+    --color-soft-blush-600: #cc0000;
+    --color-soft-blush-700: #990000;
+    --color-soft-blush-800: #660000;
+    --color-soft-blush-900: #330000;
+    --color-soft-blush-950: #240000;
+
+    /* ------------------------------------------------------------------
+     * 2. LIGHT THEME
+     * ------------------------------------------------------------------ */
+
+    /* The desk that the panels lie on */
+    --color-desk: var(--color-charcoal-100);
+
+    /* Panels, dialogs and text */
+    --color-background: var(--color-white);
+    --color-foreground: var(--color-charcoal-950);
+    --color-card: var(--color-white);
+    --color-card-foreground: var(--color-charcoal-950);
+    --color-popover: var(--color-white);
+    --color-popover-foreground: var(--color-charcoal-950);
+    --color-muted: var(--color-charcoal-50);
+    --color-muted-foreground: var(--color-charcoal-600);
+    --color-border: var(--color-charcoal-200);
+    --color-input: var(--color-charcoal-300);
+    --color-overlay: var(--color-charcoal-950);
+
+    /* Buttons, links, and what is hovered, focused or selected */
+    --color-primary: var(--color-electric-aqua-500);
+    --color-primary-foreground: var(--color-charcoal-950);
+    --color-primary-hover: var(--color-electric-aqua-400);
+    --color-secondary: var(--color-charcoal-100);
+    --color-secondary-foreground: var(--color-charcoal-950);
+    --color-accent: var(--color-charcoal-100);
+    --color-accent-foreground: var(--color-charcoal-950);
+    --color-selected: var(--color-electric-aqua-100);
+    --color-selected-foreground: var(--color-electric-aqua-900);
+    --color-link: var(--color-electric-aqua-800);
+    --color-ring: var(--color-electric-aqua-700);
+
+    /* Messages. All of them are readable as text on a panel. */
+    --color-success: var(--color-electric-aqua-800);
+    --color-warning: var(--color-tuscan-sun-800);
+    --color-danger: var(--color-soft-blush-600);
+    --color-destructive: var(--color-soft-blush-600);
+    --color-destructive-foreground: var(--color-white);
+
+    /* The bar at the top. Its contents always use the dark theme. */
+    --color-topbar: var(--color-charcoal-950);
+
+    /* The logo */
+    --color-logo: var(--color-electric-aqua-500);
+    --color-logo-accent: var(--color-burnt-peach-500);
+
+    /* Canvas: the paper, the tables on it and the lines between them */
+    --color-canvas: var(--color-charcoal-50);
+    --color-canvas-grid: var(--color-charcoal-100);
+    --color-table: var(--color-white);
+    --color-table-border: var(--color-charcoal-900);
+    --color-table-divider: var(--color-charcoal-100);
+    --color-table-hover: var(--color-electric-aqua-50);
+    --color-table-header: var(--color-charcoal-900);
+    --color-table-header-foreground: var(--color-white);
+    --color-line: var(--color-charcoal-500);
+    --color-line-active: var(--color-charcoal-950);
+    --color-highlight: var(--color-electric-aqua-500);
+    --color-handle: var(--color-electric-aqua-500);
+    --color-handle-border: var(--color-charcoal-950);
+
+    /* Badges of primary and foreign keys and of unique columns */
+    --color-key-primary: var(--color-tuscan-sun-500);
+    --color-key-primary-foreground: var(--color-charcoal-950);
+    --color-key-foreign: var(--color-electric-aqua-200);
+    --color-key-foreign-foreground: var(--color-electric-aqua-900);
+    --color-key-unique: var(--color-charcoal-200);
+    --color-key-unique-foreground: var(--color-charcoal-900);
+
+    /* What a new version of a diagram adds, removes and changes */
+    --color-added: var(--color-electric-aqua-700);
+    --color-removed: var(--color-soft-blush-600);
+    --color-changed: var(--color-tuscan-sun-700);
+
+    /* Colours to choose from for tables, areas and notes. The same in both
+       themes; icons on them use tag-foreground. */
+    --color-tag-1: var(--color-electric-aqua-500);
+    --color-tag-2: var(--color-tuscan-sun-500);
+    --color-tag-3: var(--color-burnt-peach-400);
+    --color-tag-4: var(--color-soft-blush-400);
+    --color-tag-5: var(--color-charcoal-400);
+    --color-tag-6: var(--color-electric-aqua-700);
+    --color-tag-7: var(--color-electric-aqua-200);
+    --color-tag-8: var(--color-tuscan-sun-200);
+    --color-tag-9: var(--color-burnt-peach-200);
+    --color-tag-10: var(--color-soft-blush-200);
+    --color-tag-11: var(--color-charcoal-200);
+    --color-tag-12: var(--color-tuscan-sun-600);
+    --color-tag-view: var(--color-charcoal-300);
+    --color-tag-materialized-view: var(--color-charcoal-400);
+    --color-tag-foreground: var(--color-charcoal-950);
+
+    /* The tile behind the logo of a database, light in both themes */
+    --color-database: var(--color-white);
+    --color-database-foreground: var(--color-charcoal-700);
+
+    /* Code: SQL, DBML and JSON */
+    --color-code: var(--color-white);
+    --color-code-foreground: var(--color-charcoal-950);
+    --color-code-keyword: var(--color-electric-aqua-800);
+    --color-code-type: var(--color-burnt-peach-600);
+    --color-code-string: var(--color-tuscan-sun-700);
+    --color-code-number: var(--color-soft-blush-700);
+    --color-code-comment: var(--color-charcoal-600);
+    --color-code-line-number: var(--color-charcoal-400);
+    --color-code-selection: var(--color-electric-aqua-200);
+
+    /* ------------------------------------------------------------------
+     * Fonts and corners
+     * ------------------------------------------------------------------ */
+
+    --font-sans:
+        'Geist Variable', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-mono:
+        'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas,
+        monospace;
+
+    --text-2xs: 0.6875rem;
+    --text-2xs--line-height: 1rem;
+
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius-md: 7px;
+    --radius-lg: 9px;
+    --radius-xl: 13px;
+    --radius-2xl: 18px;
+
+    /* ------------------------------------------------------------------
+     * Movement
+     * ------------------------------------------------------------------ */
+
+    --animate-accordion-down: accordion-down 0.2s ease-out;
+    --animate-accordion-up: accordion-up 0.2s ease-out;
+    --animate-pulse-once: pulse-scale 0.6s ease-in-out 1;
+    --animate-pulse-twice: pulse-scale 0.6s ease-in-out 2;
+    --animate-blink: blink 1s infinite;
+
+    @keyframes accordion-down {
+        from {
+            height: 0;
+        }
+        to {
+            height: var(--radix-accordion-content-height);
+        }
+    }
+    @keyframes accordion-up {
+        from {
+            height: var(--radix-accordion-content-height);
+        }
+        to {
+            height: 0;
+        }
+    }
+    @keyframes pulse-scale {
+        0%,
+        100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.04);
+        }
+    }
+    @keyframes blink {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0;
+        }
+    }
+}
+
+/* ----------------------------------------------------------------------
+ * 3. DARK THEME
+ * What is not listed here is the same as in the light theme.
+ * ---------------------------------------------------------------------- */
+
+@layer theme {
+    .dark {
+        --color-desk: var(--color-black);
+
+        --color-background: var(--color-charcoal-900);
+        --color-foreground: var(--color-charcoal-50);
+        --color-card: var(--color-charcoal-900);
+        --color-card-foreground: var(--color-charcoal-50);
+        --color-popover: var(--color-charcoal-900);
+        --color-popover-foreground: var(--color-charcoal-50);
+        --color-muted: var(--color-charcoal-800);
+        --color-muted-foreground: var(--color-charcoal-300);
+        --color-border: var(--color-charcoal-800);
+        --color-input: var(--color-charcoal-700);
+        --color-overlay: var(--color-black);
+
+        --color-secondary: var(--color-charcoal-800);
+        --color-secondary-foreground: var(--color-charcoal-50);
+        --color-accent: var(--color-charcoal-800);
+        --color-accent-foreground: var(--color-white);
+        --color-selected: var(--color-electric-aqua-900);
+        --color-selected-foreground: var(--color-electric-aqua-100);
+        --color-link: var(--color-electric-aqua-300);
+        --color-ring: var(--color-electric-aqua-500);
+
+        --color-success: var(--color-electric-aqua-300);
+        --color-warning: var(--color-tuscan-sun-300);
+        --color-danger: var(--color-soft-blush-300);
+
+        --color-topbar: var(--color-charcoal-900);
+
+        --color-canvas: var(--color-charcoal-950);
+        --color-canvas-grid: var(--color-charcoal-900);
+        --color-table: var(--color-charcoal-900);
+        --color-table-border: var(--color-charcoal-600);
+        --color-table-divider: var(--color-charcoal-800);
+        --color-table-hover: var(--color-charcoal-800);
+        --color-table-header: var(--color-charcoal-700);
+        --color-table-header-foreground: var(--color-white);
+        --color-line: var(--color-charcoal-500);
+        --color-line-active: var(--color-electric-aqua-500);
+
+        --color-key-foreign: var(--color-electric-aqua-800);
+        --color-key-foreign-foreground: var(--color-electric-aqua-100);
+        --color-key-unique: var(--color-charcoal-700);
+        --color-key-unique-foreground: var(--color-charcoal-100);
+
+        --color-added: var(--color-electric-aqua-500);
+        --color-removed: var(--color-soft-blush-400);
+        --color-changed: var(--color-tuscan-sun-400);
+
+        --color-code: var(--color-charcoal-900);
+        --color-code-foreground: var(--color-charcoal-100);
+        --color-code-keyword: var(--color-electric-aqua-300);
+        --color-code-type: var(--color-burnt-peach-300);
+        --color-code-string: var(--color-tuscan-sun-300);
+        --color-code-number: var(--color-soft-blush-200);
+        --color-code-comment: var(--color-charcoal-400);
+        --color-code-line-number: var(--color-charcoal-600);
+        --color-code-selection: var(--color-electric-aqua-800);
+    }
+}
+
+/* ----------------------------------------------------------------------
+ * The page
+ * ---------------------------------------------------------------------- */
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+    .dark {
+        color-scheme: dark;
+    }
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-border);
+    }
+    ::placeholder {
+        color: var(--color-muted-foreground);
+    }
+    ::selection {
+        background-color: var(--color-highlight);
+        color: var(--color-primary-foreground);
+    }
+    html,
+    body {
+        overscroll-behavior-x: none;
+    }
+    body {
+        @apply bg-background font-sans text-foreground antialiased;
+    }
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* ----------------------------------------------------------------------
+ * The canvas library and the code editor
+ * ---------------------------------------------------------------------- */
+
+@layer components {
+    .react-flow {
+        --xy-background-color: var(--color-canvas);
+        --xy-background-pattern-color: var(--color-canvas-grid);
+        --xy-edge-stroke: var(--color-line);
+        --xy-edge-stroke-selected: var(--color-line-active);
+        --xy-connectionline-stroke: var(--color-line-active);
+        --xy-handle-background-color: var(--color-handle);
+        --xy-handle-border-color: var(--color-handle-border);
+        --xy-minimap-background-color: var(--color-card);
+        --xy-minimap-mask-background-color: color-mix(
+            in srgb,
+            var(--color-muted-foreground) 25%,
+            transparent
+        );
+        --xy-minimap-node-background-color: var(--color-line);
+        --xy-selection-background-color: color-mix(
+            in srgb,
+            var(--color-highlight) 12%,
+            transparent
+        );
+        --xy-selection-border: 1px solid var(--color-ring);
+        --xy-node-color: var(--color-foreground);
+        --xy-resize-background-color: var(--color-ring);
+    }
+
+    .react-flow.canvas-cursor-default .react-flow__pane {
+        cursor: default;
+    }
+
+    .react-flow.canvas-cursor-multi-select .react-flow__pane,
+    .react-flow.canvas-cursor-multi-select .react-flow__node {
+        cursor: crosshair;
+    }
+
+    .react-flow.nodes-animated .react-flow__node {
+        transition: width 100ms;
+    }
+
+    .monaco-editor .monaco-editor-overlaymessage {
+        display: none !important;
+    }
+
+    .dbml-error-line {
+        background-color: color-mix(
+            in srgb,
+            var(--color-danger) 20%,
+            transparent
+        );
+    }
+
+    .dbml-edit-button-emphasis {
+        position: relative;
+        z-index: 10;
+        animation: dbml-edit-button-emphasis 0.6s ease-in-out 1;
+    }
+}
+
+@keyframes dbml-edit-button-emphasis {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 var(--color-highlight);
+    }
+    50% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 10px transparent;
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 transparent;
+    }
+}

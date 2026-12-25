@@ -1,0 +1,57 @@
+TABLE orders
+  id int NOT NULL PK INCREMENT
+  user_id int unsigned NOT NULL
+  status orders_status NOT NULL DEFAULT 'new'
+  total decimal(10,2) NOT NULL DEFAULT 0.00
+  note text -- Customer's note; free text
+  created_at timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  index orders_user (user_id)
+  index orders_status_created (status, created_at)
+TABLE users -- Application users
+  id int unsigned NOT NULL PK INCREMENT
+  email varchar(191) NOT NULL UNIQUE
+  is_admin tinyint(1) NOT NULL DEFAULT 0
+  roles set('admin','editor','viewer') DEFAULT 'viewer'
+  settings longtext COLLATE utf8mb4_bin
+  unique index users_email_unique (email)
+  check json_valid(`settings`)
+VIEW paid
+  id int NOT NULL
+  total decimal(10,2) NOT NULL
+FK orders_user_fk: orders.user_id -> users.id on delete cascade on update cascade
+USES paid -> orders
+TYPE orders_status (new | paid | it's off)
+
+-- import warnings
+
+-- export
+CREATE TABLE `orders` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `user_id` INT UNSIGNED NOT NULL,
+    `status` ENUM('new', 'paid', 'it''s off') NOT NULL DEFAULT 'new',
+    `total` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `note` TEXT COMMENT 'Customer''s note; free text',
+    `created_at` TIMESTAMP NOT NULL DEFAULT current_timestamp() ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`)
+);
+CREATE INDEX `orders_user` ON `orders` (`user_id`);
+CREATE INDEX `orders_status_created` ON `orders` (`status`, `created_at`);
+
+CREATE TABLE `users` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `email` VARCHAR(191) NOT NULL,
+    `is_admin` TINYINT(1) NOT NULL DEFAULT FALSE,
+    `roles` SET('admin', 'editor', 'viewer') DEFAULT 'viewer',
+    `settings` LONGTEXT COLLATE utf8mb4_bin,
+    PRIMARY KEY (`id`),
+    CHECK (json_valid(`settings`))
+) COMMENT='Application users';
+CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);
+
+-- Views not exported (no stored definition): paid
+
+-- Foreign key constraints
+ALTER TABLE `orders` ADD CONSTRAINT `orders_user_fk` FOREIGN KEY(`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- export warnings
+Views are not exported because the diagram does not store their definitions: paid.

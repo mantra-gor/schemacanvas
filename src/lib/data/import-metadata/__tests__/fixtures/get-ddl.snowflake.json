@@ -1,0 +1,43 @@
+{
+  "columns": [
+    { "comment": null, "is_identity": true, "name": "ID", "nullable": false, "ordinal_position": 1, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "NUMBER(38,0)" },
+    { "comment": "Login name", "is_identity": false, "name": "EMAIL", "nullable": false, "ordinal_position": 2, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "VARCHAR(256)" },
+    { "default": "'O''Brien'", "is_identity": false, "name": "Full Name", "nullable": true, "ordinal_position": 3, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "VARCHAR(16777216)" },
+    { "default": "0", "is_identity": false, "name": "BALANCE", "nullable": false, "ordinal_position": 4, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "NUMBER(12,2)" },
+    { "default": "TRUE", "is_identity": false, "name": "ACTIVE", "nullable": true, "ordinal_position": 5, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "BOOLEAN" },
+    { "default": "CURRENT_TIMESTAMP()", "is_identity": false, "name": "CREATED", "nullable": true, "ordinal_position": 6, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "TIMESTAMP_NTZ" },
+    { "is_identity": false, "name": "SEEN", "nullable": true, "ordinal_position": 7, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "TIMESTAMP_TZ" },
+    { "is_identity": false, "name": "BIRTH", "nullable": true, "ordinal_position": 8, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "DATE" },
+    { "is_identity": false, "name": "SCORE", "nullable": true, "ordinal_position": 9, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "FLOAT" },
+    { "is_identity": false, "name": "PHOTO", "nullable": true, "ordinal_position": 10, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "BINARY" },
+    { "is_identity": false, "name": "SETTINGS", "nullable": true, "ordinal_position": 11, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "VARIANT" },
+    { "is_identity": false, "name": "TAGS", "nullable": true, "ordinal_position": 12, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "ARRAY" },
+    { "is_identity": false, "name": "PLACE", "nullable": true, "ordinal_position": 13, "schema": "PUBLIC", "table": "CUSTOMERS", "type": "GEOGRAPHY" },
+    { "is_identity": false, "name": "OrderNo", "nullable": false, "ordinal_position": 1, "schema": "SALES", "table": "ORDERS", "type": "NUMBER(38,0)" },
+    { "is_identity": false, "name": "TENANT", "nullable": false, "ordinal_position": 2, "schema": "SALES", "table": "ORDERS", "type": "VARCHAR(4)" },
+    { "is_identity": false, "name": "CustomerId", "nullable": true, "ordinal_position": 3, "schema": "SALES", "table": "ORDERS", "type": "NUMBER(38,0)" },
+    { "is_identity": false, "name": "PAID", "nullable": true, "ordinal_position": 4, "schema": "SALES", "table": "ORDERS", "type": "NUMBER(10,2)" },
+    { "is_identity": false, "name": "OrderNo", "nullable": true, "ordinal_position": 1, "schema": "SALES", "table": "OPEN_ORDERS", "type": "NUMBER(38,0)" },
+    { "is_identity": false, "name": "EMAIL", "nullable": true, "ordinal_position": 2, "schema": "SALES", "table": "OPEN_ORDERS", "type": "VARCHAR(256)" }
+  ],
+  "database_name": "SHOP",
+  "fk_info": [
+    { "column": "CustomerId", "fk_def": "ON UPDATE NO ACTION ON DELETE CASCADE", "foreign_key_name": "SYS_CONSTRAINT_7c1a5c5e-2d36-4b1c-9f0e-1f3a2b4c5d6e", "position": 1, "reference_column": "ID", "reference_schema": "PUBLIC", "reference_table": "CUSTOMERS", "schema": "SALES", "table": "ORDERS" }
+  ],
+  "indexes": [
+    { "column": "EMAIL", "column_position": 1, "name": "UQ_EMAIL", "schema": "PUBLIC", "table": "CUSTOMERS", "unique": true }
+  ],
+  "pk_info": [
+    { "column": "ID", "name": "PK_CUSTOMERS", "position": 1, "schema": "PUBLIC", "table": "CUSTOMERS" },
+    { "column": "TENANT", "name": "SYS_CONSTRAINT_0b7de6f2-90a1-4c55-8a3b-6c2d1e0f9a8b", "position": 2, "schema": "SALES", "table": "ORDERS" },
+    { "column": "OrderNo", "name": "SYS_CONSTRAINT_0b7de6f2-90a1-4c55-8a3b-6c2d1e0f9a8b", "position": 1, "schema": "SALES", "table": "ORDERS" }
+  ],
+  "tables": [
+    { "comment": "People who've bought", "schema": "PUBLIC", "table": "CUSTOMERS", "type": "BASE TABLE" },
+    { "schema": "SALES", "table": "ORDERS", "type": "BASE TABLE" },
+    { "schema": "SALES", "table": "OPEN_ORDERS", "type": "VIEW" }
+  ],
+  "views": [
+    { "schema": "SALES", "view_definition": "create or replace view SHOP.SALES.OPEN_ORDERS(\n\t\"OrderNo\",\n\tEMAIL\n) as\nSELECT o.\"OrderNo\", c.EMAIL FROM SHOP.SALES.ORDERS o JOIN SHOP.PUBLIC.CUSTOMERS c ON c.ID = o.\"CustomerId\";", "view_name": "OPEN_ORDERS" }
+  ]
+}

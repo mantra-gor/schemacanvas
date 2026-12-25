@@ -1,0 +1,41 @@
+TABLE Post
+  id integer NOT NULL PK INCREMENT
+  headline varchar(191) NOT NULL
+  published boolean NOT NULL DEFAULT false
+  authorId integer NOT NULL
+  slug text
+TABLE User
+  id integer NOT NULL PK INCREMENT
+  email text NOT NULL UNIQUE
+  nickname text DEFAULT 'none'
+  createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+  unique index User_email_key (email)
+FK Post_authorId_fkey: Post.authorId -> User.id on delete restrict on update cascade
+
+-- import warnings
+
+-- export
+PRAGMA foreign_keys = ON;
+
+BEGIN TRANSACTION;
+
+CREATE TABLE "Post" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    "headline" VARCHAR(191) NOT NULL,
+    "published" BOOLEAN NOT NULL DEFAULT FALSE,
+    "authorId" INTEGER NOT NULL,
+    "slug" TEXT,
+    CONSTRAINT "Post_authorId_fkey" FOREIGN KEY("authorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE "User" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    "email" TEXT NOT NULL,
+    "nickname" TEXT DEFAULT 'none',
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX "User_email_key" ON "User" ("email");
+
+COMMIT;
+
+-- export warnings

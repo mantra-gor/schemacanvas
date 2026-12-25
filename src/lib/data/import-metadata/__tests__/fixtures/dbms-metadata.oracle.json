@@ -1,0 +1,42 @@
+{
+  "database_name": "SHOP",
+  "tables": [
+    { "schema": "SHOP", "table": "CUSTOMERS", "type": "TABLE", "comment": "People who've bought" },
+    { "schema": "SHOP", "table": "ORDERS", "type": "TABLE", "comment": null }
+  ],
+  "views": [
+    { "schema": "SHOP", "view_name": "OPEN_ORDERS", "materialized": false, "comment": null, "sources": [ { "schema": "SHOP", "table": "CUSTOMERS" }, { "schema": "SHOP", "table": "ORDERS" } ] }
+  ],
+  "columns": [
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "ID", "ordinal_position": 1, "type": "NUMBER(10,0)", "nullable": false, "default": null, "is_identity": true, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "EMAIL", "ordinal_position": 2, "type": "VARCHAR2(120 CHAR)", "nullable": false, "default": null, "is_identity": false, "is_generated": false, "comment": "Login; unique" },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "NAME", "ordinal_position": 3, "type": "VARCHAR2(80)", "nullable": true, "default": "'O''Brien' ", "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "BALANCE", "ordinal_position": 4, "type": "NUMBER(12,2)", "nullable": true, "default": "0\n   ", "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "CREATED", "ordinal_position": 5, "type": "TIMESTAMP(6) WITH TIME ZONE", "nullable": true, "default": "SYSTIMESTAMP", "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "BIRTH", "ordinal_position": 6, "type": "DATE", "nullable": true, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "SPAN", "ordinal_position": 7, "type": "INTERVAL DAY(2) TO SECOND(6)", "nullable": true, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "BIO", "ordinal_position": 8, "type": "CLOB", "nullable": true, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "KEY", "ordinal_position": 9, "type": "RAW(16)", "nullable": true, "default": "SYS_GUID() ", "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "ORDERS", "name": "ORDER_NO", "ordinal_position": 1, "type": "NUMBER(19,0)", "nullable": false, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "ORDERS", "name": "TENANT", "ordinal_position": 2, "type": "CHAR(4)", "nullable": false, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "ORDERS", "name": "CUSTOMER_ID", "ordinal_position": 3, "type": "NUMBER(10,0)", "nullable": true, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "ORDERS", "name": "TOTAL", "ordinal_position": 4, "type": "NUMBER(38,0)", "nullable": true, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "OPEN_ORDERS", "name": "ORDER_NO", "ordinal_position": 1, "type": "NUMBER(19,0)", "nullable": false, "default": null, "is_identity": false, "is_generated": false, "comment": null },
+    { "schema": "SHOP", "table": "OPEN_ORDERS", "name": "EMAIL", "ordinal_position": 2, "type": "VARCHAR2(120 CHAR)", "nullable": false, "default": null, "is_identity": false, "is_generated": false, "comment": null }
+  ],
+  "pk_info": [
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "CUSTOMERS_PK", "column": "ID", "position": 1 },
+    { "schema": "SHOP", "table": "ORDERS", "name": "ORDERS_PK", "column": "TENANT", "position": 2 },
+    { "schema": "SHOP", "table": "ORDERS", "name": "ORDERS_PK", "column": "ORDER_NO", "position": 1 }
+  ],
+  "fk_info": [
+    { "schema": "SHOP", "table": "ORDERS", "foreign_key_name": "ORDERS_CUST_FK", "column": "CUSTOMER_ID", "position": 1, "reference_schema": "SHOP", "reference_table": "CUSTOMERS", "reference_column": "ID", "fk_def": "ON DELETE CASCADE" }
+  ],
+  "indexes": [
+    { "schema": "SHOP", "table": "CUSTOMERS", "name": "CUSTOMERS_EMAIL_UK", "column": "EMAIL", "column_position": 1, "unique": true, "index_type": "NORMAL" },
+    { "schema": "SHOP", "table": "ORDERS", "name": "ORDERS_CUST_IX", "column": "CUSTOMER_ID", "column_position": 1, "unique": false, "index_type": "NORMAL" }
+  ],
+  "check_constraints": [
+    { "schema": "SHOP", "table": "CUSTOMERS", "expression": "balance >= 0" }
+  ]
+}

@@ -1,0 +1,40 @@
+datetime  ->  DATETIME
+datetime2  ->  TIMESTAMP_NTZ
+nvarchar  ->  VARCHAR
+varchar2  ->  VARCHAR
+number  ->  NUMBER
+int unsigned  ->  NUMBER(20, 0)
+tinyint  ->  TINYINT
+mediumtext  ->  VARCHAR
+longtext  ->  VARCHAR
+blob  ->  BINARY
+uniqueidentifier  ->  VARCHAR(36)  (with a warning)
+bytea  ->  BINARY
+timestamptz  ->  TIMESTAMP_TZ
+jsonb  ->  VARIANT
+string  ->  STRING
+int64  ->  NUMBER(19, 0)
+float64  ->  FLOAT
+bool  ->  BOOLEAN
+boolean  ->  BOOLEAN
+uuid  ->  VARCHAR(36)  (with a warning)
+serial  ->  NUMBER(10, 0) AUTOINCREMENT NOT NULL
+double  ->  DOUBLE
+clob  ->  VARCHAR
+bit  ->  BINARY  (with a warning)
+money  ->  NUMBER(19, 4)
+foo  ->  VARCHAR  (with a warning)
+ltree  ->  VARCHAR  (with a warning)
+dbo.Flag  ->  VARCHAR  (with a warning)
+MyType  ->  VARCHAR  (with a warning)
+citext  ->  VARCHAR
+hstore  ->  VARIANT
+year  ->  NUMBER(4, 0)  (with a warning)
+enum  ->  VARCHAR(50)  (with a warning)
+image  ->  BINARY
+timestamp_ntz  ->  TIMESTAMP_NTZ
+variant  ->  VARIANT
+lowcardinality(string)  ->  VARCHAR
+inet  ->  VARCHAR  (with a warning)
+decimal  ->  DECIMAL
+real  ->  REAL

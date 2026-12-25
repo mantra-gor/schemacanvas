@@ -1,0 +1,40 @@
+datetime  ->  DATETIME
+datetime2  ->  DATETIME2
+nvarchar  ->  NVARCHAR
+varchar2  ->  VARCHAR2
+number  ->  NUMBER
+int unsigned  ->  INT UNSIGNED
+tinyint  ->  TINYINT
+mediumtext  ->  MEDIUMTEXT
+longtext  ->  LONGTEXT
+blob  ->  BLOB
+uniqueidentifier  ->  UNIQUEIDENTIFIER
+bytea  ->  BYTEA
+timestamptz  ->  TIMESTAMPTZ
+jsonb  ->  JSONB
+string  ->  STRING
+int64  ->  INT64
+float64  ->  FLOAT64
+bool  ->  BOOL
+boolean  ->  BOOLEAN
+uuid  ->  UUID
+serial  ->  SERIAL NOT NULL  (with a warning)
+double  ->  DOUBLE
+clob  ->  CLOB
+bit  ->  BIT
+money  ->  MONEY
+foo  ->  FOO
+ltree  ->  LTREE
+dbo.Flag  ->  TEXT  (with a warning)
+MyType  ->  MYTYPE
+citext  ->  CITEXT
+hstore  ->  HSTORE
+year  ->  YEAR
+enum  ->  TEXT
+image  ->  IMAGE
+timestamp_ntz  ->  TIMESTAMP_NTZ
+variant  ->  VARIANT
+lowcardinality(string)  ->  LOWCARDINALITY(STRING)
+inet  ->  INET
+decimal  ->  DECIMAL
+real  ->  REAL

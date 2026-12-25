@@ -1,0 +1,13 @@
+STRING(50)  ->  string length 50  ->  STRING(50)
+NUMERIC(10,2)  ->  numeric precision 10 scale 2  ->  NUMERIC(10, 2)
+ARRAY<STRING>  ->  string[]  ->  ARRAY<STRING>
+ARRAY<STRUCT<firstName STRING, n INT64>>  ->  struct<firstName STRING, n INT64>[]  ->  ARRAY<STRUCT<firstName STRING, n INT64>>
+STRUCT<x INT64>  ->  struct<x INT64>  ->  STRUCT<x INT64>
+INT64  ->  int64  ->  INT64
+BIGNUMERIC(40, 10)  ->  bignumeric precision 40 scale 10  ->  BIGNUMERIC(40, 10)
+DECIMAL(10,2)  ->  decimal(10,2)  ->  NUMERIC(10, 2)
+INTEGER  ->  integer  ->  INTEGER
+BYTES(16)  ->  bytes length 16  ->  BYTES(16)
+RANGE<DATE>  ->  range<DATE>  ->  RANGE<DATE>
+JSON  ->  json  ->  JSON
+TIMESTAMP  ->  timestamp  ->  TIMESTAMP

@@ -1,0 +1,15 @@
+NUMBER(38,0)  ->  number precision 38 scale 0  ->  NUMBER(38)
+VARCHAR(16777216)  ->  varchar length 16777216  ->  VARCHAR(16777216)
+TIMESTAMP_NTZ(9)  ->  timestamp_ntz(9)  ->  TIMESTAMP_NTZ(9)
+VARIANT  ->  variant  ->  VARIANT
+GEOGRAPHY  ->  geography  ->  GEOGRAPHY
+VECTOR(FLOAT, 256)  ->  vector(FLOAT, 256)  ->  VECTOR(FLOAT, 256)
+STRING  ->  string  ->  STRING
+CHAR(3)  ->  char length 3  ->  CHAR(3)
+DOUBLE PRECISION  ->  double precision  ->  DOUBLE PRECISION
+CHARACTER VARYING(20)  ->  character varying(20)  ->  VARCHAR(20)
+BINARY(16)  ->  binary length 16  ->  BINARY(16)
+TIME(3)  ->  time(3)  ->  TIME(3)
+TEXT  ->  text  ->  TEXT
+FLOAT8  ->  float8  ->  FLOAT
+NUMERIC(12,4)  ->  numeric precision 12 scale 4  ->  NUMERIC(12, 4)

@@ -1,0 +1,29 @@
+[int]  ->  int  ->  INT
+[nvarchar](50)  ->  nvarchar length 50  ->  NVARCHAR(50)
+[varchar](max)  ->  varchar length max  ->  VARCHAR(MAX)
+nvarchar(MAX)  ->  nvarchar length max  ->  NVARCHAR(MAX)
+decimal(18, 2)  ->  decimal precision 18 scale 2  ->  DECIMAL(18, 2)
+[decimal](18, 2)  ->  decimal precision 18 scale 2  ->  DECIMAL(18, 2)
+datetime2(7)  ->  datetime2(7)  ->  DATETIME2(7)
+datetime2  ->  datetime2  ->  DATETIME2
+datetimeoffset(3)  ->  datetimeoffset(3)  ->  DATETIMEOFFSET(3)
+time(7)  ->  time(7)  ->  TIME(7)
+float(24)  ->  float(24)  ->  FLOAT(24)
+float(53)  ->  float(53)  ->  FLOAT(53)
+varbinary(max)  ->  varbinary length max  ->  VARBINARY(MAX)
+[dbo].[Flag]  ->  dbo.Flag  ->  [dbo].[Flag]
+integer  ->  int  ->  INT
+double precision  ->  float  ->  FLOAT
+sysname  ->  nvarchar length 128  ->  NVARCHAR(128)
+[sys].[geography]  ->  geography  ->  GEOGRAPHY
+timestamp  ->  timestamp  ->  TIMESTAMP
+rowversion  ->  rowversion  ->  ROWVERSION
+binary(8)  ->  binary length 8  ->  BINARY(8)
+xml  ->  xml  ->  XML
+money  ->  money  ->  MONEY
+bit  ->  bit  ->  BIT
+uniqueidentifier  ->  uniqueidentifier  ->  UNIQUEIDENTIFIER
+sql_variant  ->  sql_variant  ->  SQL_VARIANT
+hierarchyid  ->  hierarchyid  ->  HIERARCHYID
+ntext  ->  ntext  ->  NTEXT
+image  ->  image  ->  IMAGE

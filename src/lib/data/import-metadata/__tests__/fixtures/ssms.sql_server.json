@@ -1,0 +1,44 @@
+{
+  "database_name": "Shop",
+  "tables": [
+    { "schema": "dbo", "table": "Customers", "comment": "People who've bought", "type": "TABLE" },
+    { "schema": "sales", "table": "Orders", "type": "TABLE" }
+  ],
+  "views": [
+    { "schema": "sales", "view_name": "OpenOrders", "view_definition": "CREATE VIEW [sales].[OpenOrders]\r\nAS\r\nSELECT o.OrderNo, o.CustomerId, c.Email FROM sales.Orders o INNER JOIN dbo.Customers c ON c.Id = o.CustomerId\r\n" }
+  ],
+  "columns": [
+    { "schema": "dbo", "table": "Customers", "name": "Id", "ordinal_position": 1, "type": "int", "nullable": false, "is_identity": true, "is_generated": false },
+    { "schema": "dbo", "table": "Customers", "name": "Email", "ordinal_position": 2, "type": "nvarchar(256)", "nullable": false, "is_identity": false, "is_generated": false, "comment": "Login name" },
+    { "schema": "dbo", "table": "Customers", "name": "Full Name", "ordinal_position": 3, "type": "nvarchar(max)", "nullable": true, "is_identity": false, "is_generated": false },
+    { "schema": "dbo", "table": "Customers", "name": "Balance", "ordinal_position": 4, "type": "decimal(18,2)", "nullable": false, "default": "((0))", "is_identity": false, "is_generated": false },
+    { "schema": "dbo", "table": "Customers", "name": "RowVersion", "ordinal_position": 5, "type": "timestamp", "nullable": false, "is_identity": false, "is_generated": false },
+    { "schema": "dbo", "table": "Customers", "name": "Active", "ordinal_position": 6, "type": "bit", "nullable": false, "is_identity": false, "is_generated": false },
+    { "schema": "dbo", "table": "Customers", "name": "CreatedAt", "ordinal_position": 7, "type": "datetime2(7)", "nullable": false, "default": "(getdate())", "is_identity": false, "is_generated": false },
+    { "schema": "dbo", "table": "Customers", "name": "Total", "ordinal_position": 8, "type": "numeric(20,2)", "nullable": true, "is_identity": false, "is_generated": true },
+    { "schema": "dbo", "table": "Customers", "name": "Guid", "ordinal_position": 9, "type": "uniqueidentifier", "nullable": false, "default": "(newid())", "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "Orders", "name": "OrderNo", "ordinal_position": 1, "type": "bigint", "nullable": false, "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "Orders", "name": "Tenant", "ordinal_position": 2, "type": "char(4)", "nullable": false, "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "Orders", "name": "CustomerId", "ordinal_position": 3, "type": "int", "nullable": true, "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "Orders", "name": "Paid", "ordinal_position": 4, "type": "money", "nullable": true, "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "Orders", "name": "Photo", "ordinal_position": 5, "type": "varbinary(max)", "nullable": true, "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "OpenOrders", "name": "OrderNo", "ordinal_position": 1, "type": "bigint", "nullable": false, "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "OpenOrders", "name": "CustomerId", "ordinal_position": 2, "type": "int", "nullable": true, "is_identity": false, "is_generated": false },
+    { "schema": "sales", "table": "OpenOrders", "name": "Email", "ordinal_position": 3, "type": "nvarchar(256)", "nullable": false, "is_identity": false, "is_generated": false }
+  ],
+  "pk_info": [
+    { "schema": "dbo", "table": "Customers", "name": "PK_Customers", "column": "Id", "position": 1 },
+    { "schema": "sales", "table": "Orders", "name": "PK_Orders", "column": "OrderNo", "position": 1 },
+    { "schema": "sales", "table": "Orders", "name": "PK_Orders", "column": "Tenant", "position": 2 }
+  ],
+  "fk_info": [
+    { "schema": "sales", "table": "Orders", "foreign_key_name": "FK_Orders_Customers", "column": "CustomerId", "position": 1, "reference_schema": "dbo", "reference_table": "Customers", "reference_column": "Id", "fk_def": "ON DELETE SET_NULL ON UPDATE NO_ACTION" }
+  ],
+  "indexes": [
+    { "schema": "dbo", "table": "Customers", "name": "UQ_Customers_Email", "column": "Email", "column_position": 1, "unique": true, "index_type": "NONCLUSTERED", "is_partial": false },
+    { "schema": "sales", "table": "Orders", "name": "IX_Orders_Customer", "column": "CustomerId", "column_position": 1, "unique": false, "index_type": "NONCLUSTERED", "is_partial": false }
+  ],
+  "check_constraints": [
+    { "schema": "dbo", "table": "Customers", "expression": "([Balance]>=(0))" }
+  ]
+}

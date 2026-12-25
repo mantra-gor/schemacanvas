@@ -1,0 +1,47 @@
+integer  ->  int  ->  int
+character varying(80)  ->  varchar length 80  ->  varchar(80)
+varchar  ->  varchar  ->  varchar
+numeric(10, 2)  ->  numeric precision 10 scale 2  ->  numeric(10, 2)
+decimal  ->  numeric  ->  numeric
+double precision  ->  double precision  ->  double precision
+float  ->  double precision  ->  double precision
+float(10)  ->  real  ->  real
+float8  ->  double precision  ->  double precision
+timestamp(3) with time zone  ->  timestamptz(3)  ->  timestamptz(3)
+timestamp without time zone  ->  timestamp  ->  timestamp
+timestamptz(3)  ->  timestamptz(3)  ->  timestamptz(3)
+time(6)  ->  time(6)  ->  time(6)
+time(3) with time zone  ->  timetz(3)  ->  timetz(3)
+interval day to second  ->  interval day to second  ->  interval day to second
+interval(6)  ->  interval(6)  ->  interval(6)
+interval year to month  ->  interval year to month  ->  interval year to month
+bit(8)  ->  bit(8)  ->  bit(8)
+bit varying(5)  ->  varbit(5)  ->  varbit(5)
+bit varying  ->  varbit  ->  varbit
+public.citext  ->  citext  ->  citext
+pg_catalog.int4  ->  int  ->  int
+public.geometry(Point,4326)  ->  geometry(Point,4326)  ->  geometry(Point,4326)
+vector(1536)  ->  vector(1536)  ->  vector(1536)
+"OrderStatus"  ->  OrderStatus  ->  "public"."OrderStatus"
+"OrderStatus"[]  ->  OrderStatus[]  ->  "public"."OrderStatus"[]
+public."OrderStatus"  ->  OrderStatus  ->  "public"."OrderStatus"
+mood  ->  mood  ->  "public"."mood"
+mood[]  ->  mood[]  ->  "public"."mood"[]
+varchar(3)[]  ->  varchar[] length 3  ->  varchar(3)[]
+numeric(12,4)[]  ->  numeric[] precision 12 scale 4  ->  numeric(12, 4)[]
+integer[][]  ->  int[]  ->  int[]
+integer ARRAY  ->  int[]  ->  int[]
+integer ARRAY[4]  ->  int[]  ->  int[]
+text[3]  ->  text[]  ->  text[]
+bpchar(10)  ->  bpchar(10)  ->  bpchar(10)
+tsvector  ->  tsvector  ->  tsvector
+oid  ->  oid  ->  oid
+"char"  ->  char  ->  char
+hstore  ->  hstore  ->  hstore
+money  ->  money  ->  money
+int4range  ->  int4range  ->  int4range
+int4multirange  ->  int4multirange  ->  int4multirange
+char(5)  ->  char length 5  ->  char(5)
+character(5)  ->  char length 5  ->  char(5)
+address  ->  address  ->  "public"."address"
+email  ->  varchar length 120  ->  varchar(120)

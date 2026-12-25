@@ -1,0 +1,3 @@
+**/*.yaml
+# Recorded answers of real database servers stay exactly as they were
+src/**/__tests__/fixtures/

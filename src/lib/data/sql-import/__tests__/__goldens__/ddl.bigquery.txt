@@ -1,0 +1,56 @@
+TABLE shop.customers -- People who've bought
+  id int64 NOT NULL PK
+  email string(256) NOT NULL -- Login "name"; unique
+  name string DEFAULT 'O\'Brien'
+  balance numeric(12,2) DEFAULT 0
+  created timestamp DEFAULT CURRENT_TIMESTAMP()
+  address struct<street STRING OPTIONS(description="with number"), city STRING NOT NULL, geo GEOGRAPHY>
+  tags string[]
+  visits struct<at TIMESTAMP, page STRING>[]
+TABLE shop.orders
+  order_no int64 NOT NULL PK
+  tenant string NOT NULL PK
+  customer_id int64
+  total bignumeric
+  primary key (order_no, tenant)
+VIEW shop.open_orders
+  order_no int64 NOT NULL
+  email string(256) NOT NULL -- Login "name"; unique
+FK fk_orders_customer_id_customers: orders.customer_id -> customers.id
+USES open_orders -> orders
+USES open_orders -> customers
+
+-- import warnings
+Table "customers": PARTITION BY, CLUSTER BY are not kept in the diagram
+
+-- export
+CREATE SCHEMA IF NOT EXISTS `shop`;
+
+CREATE TABLE `shop`.`customers` (
+    `id` INT64 NOT NULL,
+    `email` STRING(256) NOT NULL OPTIONS(description='Login "name"; unique'),
+    `name` STRING DEFAULT 'O\'Brien',
+    `balance` NUMERIC(12, 2) DEFAULT 0,
+    `created` TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
+    `address` STRUCT<street STRING OPTIONS(description="with number"), city STRING NOT NULL, geo GEOGRAPHY>,
+    `tags` ARRAY<STRING>,
+    `visits` ARRAY<STRUCT<at TIMESTAMP, page STRING>>,
+    PRIMARY KEY (`id`) NOT ENFORCED
+) OPTIONS(description='People who\'ve bought');
+
+CREATE TABLE `shop`.`orders` (
+    `order_no` INT64 NOT NULL,
+    `tenant` STRING NOT NULL,
+    `customer_id` INT64,
+    `total` BIGNUMERIC,
+    PRIMARY KEY (`order_no`, `tenant`) NOT ENFORCED
+);
+
+-- Views not exported (no stored definition): shop.open_orders
+
+-- Foreign key constraints
+-- Schema: shop
+ALTER TABLE `shop`.`orders` ADD CONSTRAINT `fk_orders_customer_id_customers` FOREIGN KEY(`customer_id`) REFERENCES `shop`.`customers`(`id`) NOT ENFORCED;
+
+-- export warnings
+Views are not exported because the diagram does not store their definitions: shop.open_orders.

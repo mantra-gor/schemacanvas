@@ -1,0 +1,13 @@
+INT8  ->  bigint  ->  bigint
+STRING  ->  text  ->  text
+STRING(50)  ->  varchar length 50  ->  varchar(50)
+BYTES  ->  bytea  ->  bytea
+DECIMAL(10,2)  ->  numeric precision 10 scale 2  ->  numeric(10, 2)
+TIMESTAMPTZ(3)  ->  timestamptz(3)  ->  timestamptz(3)
+JSONB  ->  jsonb  ->  jsonb
+INT8[]  ->  bigint[]  ->  bigint[]
+FLOAT8  ->  double precision  ->  double precision
+STRING[]  ->  text[]  ->  text[]
+UUID  ->  uuid  ->  uuid
+INET  ->  inet  ->  inet
+GEOMETRY(POINT,4326)  ->  geometry(POINT,4326)  ->  geometry(POINT,4326)

@@ -1,0 +1,70 @@
+TABLE PUBLIC.CUSTOMERS -- People who've bought
+  ID number(38,0) NOT NULL PK INCREMENT
+  EMAIL varchar(256) NOT NULL UNIQUE -- Login name
+  Full Name varchar(16777216) DEFAULT 'O''Brien'
+  BALANCE number(12,2) NOT NULL DEFAULT 0
+  ACTIVE boolean DEFAULT TRUE
+  CREATED timestamp_ntz(9) DEFAULT CURRENT_TIMESTAMP()
+  SEEN timestamp_tz(9)
+  BIRTH date
+  SCORE float
+  PHOTO binary(8388608)
+  SETTINGS variant
+  TAGS array
+  PLACE geography
+  primary key PK_CUSTOMERS (ID)
+  unique index UQ_EMAIL (EMAIL)
+TABLE SALES.ORDERS
+  OrderNo number(38,0) NOT NULL PK
+  TENANT varchar(4) NOT NULL PK
+  CustomerId number(38,0)
+  PAID number(10,2)
+  primary key (OrderNo, TENANT)
+VIEW SALES.OPEN_ORDERS
+  OrderNo number(38,0) NOT NULL
+  EMAIL varchar(256) NOT NULL -- Login name
+FK fk_ORDERS_CustomerId_CUSTOMERS: ORDERS.CustomerId -> CUSTOMERS.ID on delete cascade
+USES OPEN_ORDERS -> ORDERS
+USES OPEN_ORDERS -> CUSTOMERS
+
+-- import warnings
+Table "ORDERS": CLUSTER BY is not kept in the diagram
+
+-- export
+CREATE SCHEMA IF NOT EXISTS "PUBLIC";
+CREATE SCHEMA IF NOT EXISTS "SALES";
+
+CREATE TABLE "PUBLIC"."CUSTOMERS" (
+    "ID" NUMBER(38) AUTOINCREMENT NOT NULL,
+    "EMAIL" VARCHAR(256) COMMENT 'Login name' NOT NULL,
+    "Full Name" VARCHAR(16777216) DEFAULT 'O''Brien',
+    "BALANCE" NUMBER(12, 2) DEFAULT 0 NOT NULL,
+    "ACTIVE" BOOLEAN DEFAULT TRUE,
+    "CREATED" TIMESTAMP_NTZ(9) DEFAULT CURRENT_TIMESTAMP(),
+    "SEEN" TIMESTAMP_TZ(9),
+    "BIRTH" DATE,
+    "SCORE" FLOAT,
+    "PHOTO" BINARY(8388608),
+    "SETTINGS" VARIANT,
+    "TAGS" ARRAY,
+    "PLACE" GEOGRAPHY,
+    CONSTRAINT "PK_CUSTOMERS" PRIMARY KEY ("ID"),
+    CONSTRAINT "UQ_EMAIL" UNIQUE ("EMAIL")
+) COMMENT = 'People who''ve bought';
+
+CREATE TABLE "SALES"."ORDERS" (
+    "OrderNo" NUMBER(38) NOT NULL,
+    "TENANT" VARCHAR(4) NOT NULL,
+    "CustomerId" NUMBER(38),
+    "PAID" NUMBER(10, 2),
+    PRIMARY KEY ("OrderNo", "TENANT")
+);
+
+-- Views not exported (no stored definition): SALES.OPEN_ORDERS
+
+-- Foreign key constraints
+-- Schema: SALES
+ALTER TABLE "SALES"."ORDERS" ADD CONSTRAINT "fk_ORDERS_CustomerId_CUSTOMERS" FOREIGN KEY("CustomerId") REFERENCES "PUBLIC"."CUSTOMERS"("ID") ON DELETE CASCADE;
+
+-- export warnings
+Views are not exported because the diagram does not store their definitions: SALES.OPEN_ORDERS.

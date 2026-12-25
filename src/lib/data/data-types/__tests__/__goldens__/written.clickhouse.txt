@@ -1,0 +1,18 @@
+String  ->  string  ->  String
+LowCardinality(String)  ->  LowCardinality(String)  ->  LowCardinality(String)
+DateTime64(3)  ->  DateTime64(3)  ->  DateTime64(3)
+DateTime64(3, 'UTC')  ->  DateTime64(3, 'UTC')  ->  DateTime64(3, 'UTC')
+DateTime('Europe/Berlin')  ->  DateTime('Europe/Berlin')  ->  DateTime('Europe/Berlin')
+Enum8('a' = 1, 'B' = 2)  ->  Enum8('a' = 1, 'B' = 2)  ->  Enum8('a' = 1, 'B' = 2)
+Decimal(10, 2)  ->  decimal precision 10 scale 2  ->  Decimal(10, 2)
+Decimal64(4)  ->  Decimal64(4)  ->  Decimal64(4)
+Array(String)  ->  string[]  ->  Array(String)
+Array(Nullable(String))  ->  Nullable(String)[]  ->  Array(String)
+FixedString(16)  ->  fixedstring length 16  ->  FixedString(16)
+Map(String, UInt64)  ->  Map(String, UInt64)  ->  Map(String, UInt64)
+AggregateFunction(sum, UInt64)  ->  AggregateFunction(sum, UInt64)  ->  AggregateFunction(sum, UInt64)
+Nullable(Int32)  ->  int32  ->  Nullable(Int32)
+Tuple(a String, b Int64)  ->  Tuple(a String, b Int64)  ->  Tuple(a String, b Int64)
+UInt8  ->  uint8  ->  UInt8
+Bool  ->  bool  ->  Bool
+UUID  ->  uuid  ->  UUID

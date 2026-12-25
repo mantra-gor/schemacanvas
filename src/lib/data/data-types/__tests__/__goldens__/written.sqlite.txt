@@ -1,0 +1,13 @@
+INTEGER  ->  integer  ->  INTEGER
+VARCHAR(255)  ->  varchar length 255  ->  VARCHAR(255)
+DECIMAL(10,2)  ->  decimal(10,2)  ->  DECIMAL(10,2)
+DECIMAL(10, 2)  ->  decimal(10, 2)  ->  DECIMAL(10, 2)
+UNSIGNED BIG INT  ->  unsigned big int  ->  UNSIGNED BIG INT
+NVARCHAR(100)  ->  nvarchar(100)  ->  NVARCHAR(100)
+DOUBLE PRECISION  ->  double precision  ->  DOUBLE PRECISION
+BOOLEAN  ->  boolean  ->  BOOLEAN
+datetime  ->  datetime  ->  DATETIME
+JSON  ->  json  ->  JSON
+INT2  ->  int2  ->  INT2
+NATIVE CHARACTER(70)  ->  native character(70)  ->  NATIVE CHARACTER(70)
+CLOB  ->  clob  ->  CLOB

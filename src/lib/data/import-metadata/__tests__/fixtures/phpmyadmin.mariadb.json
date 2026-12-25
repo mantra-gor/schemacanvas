@@ -1,0 +1,281 @@
+{
+    "database_name": "shop",
+    "quote": "\"",
+    "tables": [
+        {
+            "schema": "shop",
+            "table": "orders",
+            "type": "TABLE",
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "type": "TABLE",
+            "comment": "Application users"
+        }
+    ],
+    "views": [
+        {
+            "schema": "shop",
+            "view_name": "paid",
+            "view_definition": "select `shop`.`orders`.`id` AS `id`,`shop`.`orders`.`total` AS `total` from `shop`.`orders` where `shop`.`orders`.`status` = 'paid'"
+        }
+    ],
+    "columns": [
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "id",
+            "ordinal_position": 1,
+            "type": "int(11)",
+            "nullable": false,
+            "default": null,
+            "extra": "auto_increment",
+            "is_identity": true,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "user_id",
+            "ordinal_position": 2,
+            "type": "int(10) unsigned",
+            "nullable": false,
+            "default": null,
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "status",
+            "ordinal_position": 3,
+            "type": "enum('new','paid','it''s off')",
+            "nullable": false,
+            "default": "'new'",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "total",
+            "ordinal_position": 4,
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "default": "0.00",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "note",
+            "ordinal_position": 5,
+            "type": "text",
+            "nullable": true,
+            "default": "NULL",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": "Customer's note; free text"
+        },
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "created_at",
+            "ordinal_position": 6,
+            "type": "timestamp",
+            "nullable": false,
+            "default": "current_timestamp()",
+            "extra": "on update current_timestamp()",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "name": "id",
+            "ordinal_position": 1,
+            "type": "int(10) unsigned",
+            "nullable": false,
+            "default": null,
+            "extra": "auto_increment",
+            "is_identity": true,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "name": "email",
+            "ordinal_position": 2,
+            "type": "varchar(191)",
+            "nullable": false,
+            "default": null,
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "name": "is_admin",
+            "ordinal_position": 3,
+            "type": "tinyint(1)",
+            "nullable": false,
+            "default": "0",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "name": "roles",
+            "ordinal_position": 4,
+            "type": "set('admin','editor','viewer')",
+            "nullable": true,
+            "default": "'viewer'",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "name": "settings",
+            "ordinal_position": 5,
+            "type": "longtext",
+            "nullable": true,
+            "default": "NULL",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": "utf8mb4_bin",
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "paid",
+            "name": "id",
+            "ordinal_position": 1,
+            "type": "int(11)",
+            "nullable": false,
+            "default": "0",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        },
+        {
+            "schema": "shop",
+            "table": "paid",
+            "name": "total",
+            "ordinal_position": 2,
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "default": "0.00",
+            "extra": "",
+            "is_identity": false,
+            "is_generated": false,
+            "collation": null,
+            "comment": ""
+        }
+    ],
+    "pk_info": [
+        {
+            "schema": "shop",
+            "table": "orders",
+            "column": "id",
+            "position": 1
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "column": "id",
+            "position": 1
+        }
+    ],
+    "fk_info": [
+        {
+            "schema": "shop",
+            "table": "orders",
+            "foreign_key_name": "orders_user_fk",
+            "column": "user_id",
+            "position": 1,
+            "reference_schema": "shop",
+            "reference_table": "users",
+            "reference_column": "id",
+            "fk_def": "ON DELETE CASCADE ON UPDATE CASCADE"
+        }
+    ],
+    "indexes": [
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "orders_user",
+            "column": "user_id",
+            "column_position": 1,
+            "unique": false,
+            "index_type": "BTREE"
+        },
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "orders_status_created",
+            "column": "status",
+            "column_position": 1,
+            "unique": false,
+            "index_type": "BTREE"
+        },
+        {
+            "schema": "shop",
+            "table": "orders",
+            "name": "orders_status_created",
+            "column": "created_at",
+            "column_position": 2,
+            "unique": false,
+            "index_type": "BTREE"
+        },
+        {
+            "schema": "shop",
+            "table": "users",
+            "name": "users_email_unique",
+            "column": "email",
+            "column_position": 1,
+            "unique": true,
+            "index_type": "BTREE"
+        }
+    ],
+    "check_constraints": [
+        {
+            "schema": "shop",
+            "table": "users",
+            "expression": "json_valid(`settings`)"
+        }
+    ]
+}

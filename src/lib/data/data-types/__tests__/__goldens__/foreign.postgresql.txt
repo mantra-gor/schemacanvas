@@ -1,0 +1,40 @@
+datetime  ->  timestamp
+datetime2  ->  timestamp  (with a warning)
+nvarchar  ->  text
+varchar2  ->  text
+number  ->  numeric
+int unsigned  ->  bigint
+tinyint  ->  smallint
+mediumtext  ->  text
+longtext  ->  text
+blob  ->  bytea
+uniqueidentifier  ->  uuid
+bytea  ->  bytea
+timestamptz  ->  timestamptz
+jsonb  ->  jsonb
+string  ->  text
+int64  ->  bigint
+float64  ->  double precision
+bool  ->  boolean
+boolean  ->  boolean
+uuid  ->  uuid
+serial  ->  serial NOT NULL
+double  ->  double precision
+clob  ->  text
+bit  ->  bit
+money  ->  money
+foo  ->  foo  (with a warning)
+ltree  ->  ltree
+dbo.Flag  ->  "dbo"."Flag"  (with a warning)
+MyType  ->  "MyType"  (with a warning)
+citext  ->  citext
+hstore  ->  hstore
+year  ->  smallint  (with a warning)
+enum  ->  text  (with a warning)
+image  ->  bytea
+timestamp_ntz  ->  timestamp  (with a warning)
+variant  ->  jsonb
+lowcardinality(string)  ->  text
+inet  ->  inet
+decimal  ->  numeric
+real  ->  real

@@ -1,0 +1,40 @@
+datetime  ->  DATETIME
+datetime2  ->  DATETIME(6)  (with a warning)
+nvarchar  ->  LONGTEXT
+varchar2  ->  LONGTEXT
+number  ->  DECIMAL(10, 0)
+int unsigned  ->  INT UNSIGNED
+tinyint  ->  TINYINT
+mediumtext  ->  MEDIUMTEXT
+longtext  ->  LONGTEXT
+blob  ->  BLOB
+uniqueidentifier  ->  UUID
+bytea  ->  LONGBLOB
+timestamptz  ->  DATETIME  (with a warning)
+jsonb  ->  JSON
+string  ->  LONGTEXT
+int64  ->  BIGINT
+float64  ->  DOUBLE
+bool  ->  BOOL
+boolean  ->  BOOLEAN
+uuid  ->  UUID
+serial  ->  INT NOT NULL AUTO_INCREMENT  (with a warning)
+double  ->  DOUBLE
+clob  ->  LONGTEXT
+bit  ->  BIT
+money  ->  DECIMAL(19, 4)
+foo  ->  LONGTEXT  (with a warning)
+ltree  ->  LONGTEXT  (with a warning)
+dbo.Flag  ->  LONGTEXT  (with a warning)
+MyType  ->  LONGTEXT  (with a warning)
+citext  ->  LONGTEXT
+hstore  ->  JSON
+year  ->  YEAR
+enum  ->  VARCHAR(255)  (with a warning)
+image  ->  LONGBLOB
+timestamp_ntz  ->  DATETIME(6)  (with a warning)
+variant  ->  JSON
+lowcardinality(string)  ->  LONGTEXT
+inet  ->  VARCHAR(45)  (with a warning)
+decimal  ->  DECIMAL
+real  ->  REAL

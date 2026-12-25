@@ -1,0 +1,14 @@
+Table "reporting"."wms_dim_products_history" {
+  "iai_id_prod" int64 [ref: - "clean"."wms_item"."symbol"]
+  "wms_id_prod" int64 [ref: - "clean"."wms_item"."id"]
+  "ean" int64 [ref: - "clean"."wms_item"."ean_code"]
+}
+
+Table "clean"."wms_item" {
+  "id" int64 [note: '| Źródło: [WMS].[dbo].[wms_items].[id]\n| Tabele docelowe: [BQ].[reporting].[dim_products_history].[wms_prod_id]\n| Czym jest dana kolumna: jest to \'WMS\'owe\' id produktu\n| Informacje dodatkowe: brak']
+  "symbol" int64 [note: '| Źródło: [WMS].[dbo].[wms_items].[symbol]\n| Tabele docelowe: [BQ].[reporting].[dim_products_history].[iai_prod_id]\n| Czym jest dana kolumna: jest to \'IAI\'owe\' id produktu\n| Informacje dodatkowe: brak']
+  "ean_code" int64 [note: '| Źródło: [WMS].[dbo].[wms_items].[ean_code]\n| Tabele docelowe: [BQ].[reporting].[dim_products_history].[ean]\n| Czym jest dana kolumna: jest to kod ean produktu\n| Informacje dodatkowe: brak']
+  "status" string
+  "dwh_created_at" datetime
+  "dwh_modified_at" datetime
+}
