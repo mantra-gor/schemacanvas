@@ -7,8 +7,19 @@ import { build as buildApp } from 'vite';
 await rm('dist', { recursive: true, force: true });
 await buildApp({ logLevel: 'warn' });
 
+/** Few requests need server/project, so all of them share one file of it. */
+const separateProject = {
+    name: 'separate-project',
+    setup: ({ onResolve }) =>
+        onResolve({ filter: /^\.\/project$/ }, () => ({
+            path: './project.cjs',
+            external: true,
+        })),
+};
+
 const common = {
     bundle: true,
+    plugins: [separateProject],
     platform: 'node',
     target: 'node20',
     external: ['vite'],
@@ -21,6 +32,8 @@ const entryPoints = ['index', 'vite', 'next'].map(
 // APP_DIR (server/handler.ts) is next to the built files
 const esmAppDir =
     "import { fileURLToPath as __toPath } from 'node:url';\nconst APP_DIR = __toPath(new URL(/* webpackIgnore: true */ './app', import.meta.url));";
+const cjsAppDir =
+    "const APP_DIR = require('node:path').join(__dirname, 'app');";
 
 await bundle({
     ...common,
@@ -31,13 +44,12 @@ await bundle({
 });
 await bundle({
     ...common,
-    entryPoints,
+    // `schemacanvas run` loads register.cjs with --require
+    entryPoints: [...entryPoints, 'server/register.ts'],
     outdir: 'dist',
     outExtension: { '.js': '.cjs' },
     format: 'cjs',
-    banner: {
-        js: "const APP_DIR = require('node:path').join(__dirname, 'app');",
-    },
+    banner: { js: cjsAppDir },
 });
 await bundle({
     ...common,
@@ -45,6 +57,14 @@ await bundle({
     outdir: 'dist',
     format: 'esm',
     banner: { js: `#!/usr/bin/env node\n${esmAppDir}` },
+});
+
+await bundle({
+    ...common,
+    entryPoints: { project: 'server/project/index.ts' },
+    outdir: 'dist',
+    outExtension: { '.js': '.cjs' },
+    format: 'cjs',
 });
 
 for (const name of ['index', 'vite', 'next']) {

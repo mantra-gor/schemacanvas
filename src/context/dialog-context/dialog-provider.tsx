@@ -100,12 +100,8 @@ export const DialogProvider: React.FC<React.PropsWithChildren> = ({
         });
     const openImportDatabaseDialogHandler: DialogContext['openImportDatabaseDialog'] =
         useCallback(
-            ({ databaseType, importMethods, initialImportMethod }) => {
-                setImportDatabaseDialogParams({
-                    databaseType,
-                    importMethods,
-                    initialImportMethod,
-                });
+            (params) => {
+                setImportDatabaseDialogParams(params);
                 setOpenImportDatabaseDialog(true);
             },
             [setOpenImportDatabaseDialog]

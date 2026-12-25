@@ -1,4 +1,4 @@
-import { DatabaseEdition } from '@/lib/domain/database-edition';
+import { DatabaseEdition } from '../../../domain/database-edition';
 import { getMySQLParts } from './mysql-parts';
 
 /**

@@ -1,5 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Braces, CodeXml, DatabaseZap, FileCode2 } from 'lucide-react';
+import {
+    Braces,
+    CodeXml,
+    DatabaseZap,
+    FileCode2,
+    FolderSearch,
+} from 'lucide-react';
 import { useDiagram } from '@/hooks/use-diagram';
 import { useDialog } from '@/hooks/use-dialog';
 import type { ImportMethod } from '@/lib/import-method/import-method';
@@ -12,16 +18,28 @@ export const useImportEntries = (): MenuEntry[] => {
     const { t } = useTranslation();
 
     const hasMetadataQuery = !!importMetadataScripts[databaseType]();
-    const importWith = (initialImportMethod: ImportMethod) =>
+    const importWith = (
+        initialImportMethod?: ImportMethod,
+        startsWithProject = false
+    ) =>
         openImportDatabaseDialog({
             databaseType,
             importMethods: hasMetadataQuery
                 ? ['query', 'ddl', 'dbml']
                 : ['ddl', 'dbml'],
             initialImportMethod,
+            startsWithProject,
         });
 
     return [
+        {
+            type: 'action',
+            label: t('menu.actions.import_project'),
+            icon: FolderSearch,
+            onSelect: () => importWith(undefined, true),
+            disabled: readonly,
+        },
+        { type: 'separator' },
         {
             type: 'action',
             label: 'SQL',

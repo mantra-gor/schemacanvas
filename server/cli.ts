@@ -1,37 +1,18 @@
-import { writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { CONFIG_FILES, findConfigFile, loadConfig } from './config';
+import { loadConfig } from './config';
 import { createHandler } from './handler';
 import { toMiddleware } from './node';
+import { run } from './run';
+import { init, remove } from './setup';
 
 const HELP = `Usage:
-  schemacanvas [--port 4200]   Open the schema editor on its own server
-  schemacanvas init            Create schemacanvas.config.mjs
+  schemacanvas init            Add the editor to the project in this folder
+  schemacanvas remove          Take it out again; your diagrams stay
+  schemacanvas run <command>   Start your development server with the editor in it
+  schemacanvas [--port 4200]   Start the editor on a server of its own
 `;
-
-const CONFIG = `import { defineConfig } from '@mantra-gor/schemacanvas';
-
-export default defineConfig({
-    // The address of the editor on your development server
-    route: '/schemadesign',
-    // The folder with your diagrams, one file each. Commit it.
-    dir: './schemadesign',
-});
-`;
-
-const init = async () => {
-    const existing = findConfigFile(process.cwd());
-    if (existing) {
-        console.log(`${path.basename(existing)} already exists.`);
-        return;
-    }
-    const name = CONFIG_FILES.find((file) => file.endsWith('.mjs'))!;
-    await writeFile(path.resolve(name), CONFIG, { flag: 'wx' });
-    console.log(`Created ${name}. Next, add the editor to your server:
-https://www.npmjs.com/package/@mantra-gor/schemacanvas#add-it-to-your-server`);
-};
 
 const serve = async (port: number) => {
     const { route, dir } = await loadConfig();
@@ -65,6 +46,12 @@ const serve = async (port: number) => {
 };
 
 const main = async () => {
+    // What follows "run" is for the command, "--port" and "--help" included
+    if (process.argv[2] === 'run' && process.argv.length > 3) {
+        const registerFile = new URL('./register.cjs', import.meta.url);
+        await run(process.argv.slice(3), fileURLToPath(registerFile));
+        return;
+    }
     const { values, positionals } = parseArgs({
         allowPositionals: true,
         options: {
@@ -75,8 +62,10 @@ const main = async () => {
     const port = Number(values.port);
     if (values.help) {
         console.log(HELP);
-    } else if (positionals[0] === 'init') {
-        await init();
+    } else if (positionals.join() === 'init') {
+        process.exitCode = (await init()) ? 0 : 1;
+    } else if (positionals.join() === 'remove') {
+        process.exitCode = (await remove()) ? 0 : 1;
     } else if (
         positionals.length > 0 ||
         !Number.isInteger(port) ||

@@ -18,10 +18,12 @@ import { useToast } from '@/components/toast/use-toast';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import type { DatabaseMetadata } from '@/lib/data/import-metadata/metadata-types/database-metadata';
+import { detectDatabaseType } from '@/lib/data/sql-import';
 import type { DatabaseEdition } from '@/lib/domain/database-edition';
 import { DatabaseType } from '@/lib/domain/database-type';
 import { detectImportMethod } from '@/lib/import-method/detect-import-method';
 import type { ImportMethod } from '@/lib/import-method/import-method';
+import type { ProjectSchema } from '@/lib/project-import/project-source';
 import { readTextFile } from '@/lib/read-text-file';
 import { cn } from '@/lib/utils';
 import { largeDialogFooter, largeDialogHeader } from '../large-dialog';
@@ -48,6 +50,14 @@ export interface ImportDatabaseProps {
     importMethod: ImportMethod;
     setImportMethod: (method: ImportMethod) => void;
     importMethods?: ImportMethod[];
+    /** Offers what the project has, in the place of a method */
+    isProjectShown: boolean;
+    setIsProjectShown: (isShown: boolean) => void;
+    /** For a new diagram, which takes the database of what it is made from */
+    onDatabaseFound?: (
+        databaseType: DatabaseType,
+        databaseEdition?: DatabaseEdition
+    ) => void;
 }
 
 /** The contents of a dialog: how to get a schema, and the editor for it. */
@@ -65,6 +75,9 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
     importMethod,
     setImportMethod,
     importMethods,
+    isProjectShown,
+    setIsProjectShown,
+    onDatabaseFound,
 }) => {
     const { t } = useTranslation();
     const { toast } = useToast();
@@ -136,9 +149,10 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
                 return importMethodRef.current;
             }
             setImportMethod(detected);
+            setIsProjectShown(false);
             return detected;
         },
-        [setImportMethod, databaseType]
+        [setImportMethod, setIsProjectShown, databaseType]
     );
 
     const handleFile = useCallback(
@@ -168,11 +182,35 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
     );
     const isDraggingFile = useFileDrop(handleFile);
 
+    const openProjectSchema = useCallback(
+        ({
+            method,
+            text,
+            databaseType,
+            databaseEdition,
+            likelyDatabaseType,
+        }: ProjectSchema) => {
+            const found =
+                databaseType ??
+                (method === 'ddl' ? detectDatabaseType(text) : null) ??
+                likelyDatabaseType;
+            if (found) onDatabaseFound?.(found, databaseEdition);
+            setImportMethod(method);
+            setScriptResult(
+                method === 'query' ? (formatQueryResult(text) ?? text) : text
+            );
+        },
+        [onDatabaseFound, setImportMethod, setScriptResult]
+    );
+
     const instructions = (
         <ImportInstructions
             importMethod={importMethod}
             setImportMethod={setImportMethod}
             importMethods={importMethods}
+            isProjectShown={isProjectShown}
+            setIsProjectShown={setIsProjectShown}
+            onOpenProjectSchema={openProjectSchema}
             databaseType={databaseType}
             databaseEdition={databaseEdition}
             setDatabaseEdition={setDatabaseEdition}
@@ -184,6 +222,7 @@ export const ImportDatabase: React.FC<ImportDatabaseProps> = ({
     const scriptEditor = (
         <ScriptEditor
             importMethod={importMethod}
+            isProjectShown={isProjectShown}
             text={scriptResult}
             onEdit={() => setIsChecked(false)}
             onChange={(text) => {

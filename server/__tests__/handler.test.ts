@@ -267,9 +267,55 @@ describe('access', () => {
     });
 });
 
+describe('the schema of the project', () => {
+    const project = '/schemadesign/api/project';
+
+    it('is only for the editor', async () => {
+        await start();
+        await writeFile(path.join(root, 'a.sql'), 'CREATE TABLE a (id int)');
+        const otherSite = { ...editorHeaders, 'sec-fetch-site': 'cross-site' };
+        for (const headers of [{}, otherSite]) {
+            const list = await send('GET', project, undefined, headers);
+            expect(list.status).toBe(403);
+            const read = await send(
+                'POST',
+                project,
+                { id: 'sql:a.sql' },
+                headers
+            );
+            expect(read.status).toBe(403);
+        }
+        const { body } = await send('GET', project);
+        expect(JSON.parse(body).files).toMatchObject([{ id: 'sql:a.sql' }]);
+    });
+
+    it('is read, or the answer says why not', async () => {
+        await start();
+        await writeFile(path.join(root, 'a.sql'), 'CREATE TABLE a (id int)');
+        const read = async (source: unknown) => {
+            const { status, body } = await send('POST', project, source);
+            return { status, ...JSON.parse(body) };
+        };
+        expect(await read({ id: 'sql:a.sql' })).toMatchObject({
+            status: 200,
+            text: 'CREATE TABLE a (id int)',
+        });
+        expect(await read({ id: 'sql:../a.sql' })).toMatchObject({
+            status: 404,
+        });
+        expect(await read({ file: 'a.sql' })).toMatchObject({ status: 400 });
+        expect(await read({ address: 'nothing' })).toMatchObject({
+            status: 502,
+            code: 'database_error',
+        });
+        expect((await send('DELETE', project)).status).toBe(405);
+    });
+});
+
 describe('config', () => {
     it('has defaults', async () => {
         expect(await loadConfig({ root })).toEqual({
+            root,
             route: '/schemadesign',
             dir: dir(),
             allowedHosts: [],

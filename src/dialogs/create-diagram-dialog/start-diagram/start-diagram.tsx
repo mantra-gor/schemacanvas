@@ -4,6 +4,7 @@ import {
     CodeXml,
     DatabaseZap,
     FileCode2,
+    FolderSearch,
     SquareDashed,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +35,10 @@ export interface StartDiagramProps {
     setDatabaseType: (databaseType: DatabaseType) => void;
     isFirstVisit: boolean;
     onCreateEmpty: () => void;
-    onImport: (method: ImportMethod, edition?: DatabaseEdition) => void;
+    onImport: (
+        method: ImportMethod | 'project',
+        edition?: DatabaseEdition
+    ) => void;
 }
 
 /** The first screen of the app: which database, and what to begin with. */
@@ -118,6 +122,14 @@ export const StartDiagram: React.FC<StartDiagramProps> = ({
                                 'new_diagram_dialog.start.empty_description'
                             )}
                             onClick={onCreateEmpty}
+                        />
+                        <StartOption
+                            icon={FolderSearch}
+                            title={t('new_diagram_dialog.start.project')}
+                            description={t(
+                                'new_diagram_dialog.start.project_description'
+                            )}
+                            onClick={() => onImport('project')}
                         />
                         <StartOption
                             icon={DatabaseZap}

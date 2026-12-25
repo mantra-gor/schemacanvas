@@ -24,6 +24,8 @@ export interface ImportDatabaseDialogProps extends BaseDialogProps {
     databaseType: DatabaseType;
     importMethods?: ImportMethod[];
     initialImportMethod?: ImportMethod;
+    /** Starts with what the project has */
+    startsWithProject?: boolean;
 }
 
 const defaultImportMethods: ImportMethod[] = ['query', 'ddl', 'dbml'];
@@ -33,7 +35,9 @@ export const ImportDatabaseDialog: React.FC<ImportDatabaseDialogProps> = ({
     databaseType,
     importMethods = defaultImportMethods,
     initialImportMethod,
+    startsWithProject = false,
 }) => {
+    const [isProjectShown, setIsProjectShown] = useState(startsWithProject);
     const [importMethod, setImportMethod] = useState<ImportMethod>(
         initialImportMethod ?? importMethods[0]
     );
@@ -64,7 +68,8 @@ export const ImportDatabaseDialog: React.FC<ImportDatabaseDialogProps> = ({
         setDatabaseEdition(undefined);
         setScriptResult('');
         setImportMethod(initialImportMethod ?? importMethods[0]);
-    }, [dialog.open, importMethods, initialImportMethod]);
+        setIsProjectShown(startsWithProject);
+    }, [dialog.open, importMethods, initialImportMethod, startsWithProject]);
 
     const importDatabase = useCallback(
         async (databaseMetadata?: DatabaseMetadata) => {
@@ -221,6 +226,8 @@ export const ImportDatabaseDialog: React.FC<ImportDatabaseDialogProps> = ({
                     importMethod={importMethod}
                     setImportMethod={setImportMethod}
                     importMethods={importMethods}
+                    isProjectShown={isProjectShown}
+                    setIsProjectShown={setIsProjectShown}
                 />
             </DialogContent>
         </Dialog>

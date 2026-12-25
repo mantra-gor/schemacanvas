@@ -14,6 +14,8 @@ export interface SchemaCanvasOptions extends SchemaCanvasConfig {
 }
 
 export interface ResolvedConfig {
+    /** Absolute path of the folder of the app */
+    root: string;
     /** Without a slash at the end; empty for the root of the site */
     route: string;
     /** Absolute path of the folder with the diagram files */
@@ -103,6 +105,7 @@ export const loadConfig = async (
     const given = checkConfig(options);
 
     return {
+        root,
         route: (given.route ?? fromFile.route ?? DEFAULT_ROUTE).replace(
             /\/+$/,
             ''

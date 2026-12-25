@@ -121,14 +121,53 @@ const reviveDates = <T extends object>(value: T): T => {
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** The schema that the project already has: GET lists where, POST reads it */
+const handleProject = async (
+    request: HandlerRequest,
+    root: string
+): Promise<HandlerResponse> => {
+    // A file of its own (scripts/build.mjs), as most requests do not need it
+    const { DatabaseError, listSources, readSource } =
+        await import('./project');
+    if (request.method === 'GET') {
+        return json(200, await listSources(root));
+    }
+    if (request.method !== 'POST') {
+        return failure(405, 'bad_request', `${request.method} is not possible`);
+    }
+    const source = await request.json();
+    if (
+        !isObject(source) ||
+        ![source.id, source.address].some((value) => typeof value === 'string')
+    ) {
+        return failure(400, 'bad_request', 'This is not a source');
+    }
+    try {
+        const schema = await readSource(root, source);
+        return schema
+            ? json(200, schema)
+            : failure(404, 'not_found', 'This source does not exist any more');
+    } catch (error) {
+        if (error instanceof DatabaseError) {
+            return failure(502, 'database_error', error.message);
+        }
+        throw error;
+    }
+};
+
 const handleApi = async (
     request: HandlerRequest,
     apiPath: string,
-    files: DiagramFiles
+    files: DiagramFiles,
+    root: string
 ): Promise<HandlerResponse> => {
     const { method } = request;
-    if (method !== 'GET' && !isFromEditor(request)) {
+    const isAboutProject = apiPath === '/project';
+    if ((method !== 'GET' || isAboutProject) && !isFromEditor(request)) {
         return failure(403, 'forbidden', 'Only the editor may do this');
+    }
+    if (isAboutProject) {
+        return handleProject(request, root);
     }
 
     if (apiPath === '/diagrams' && method === 'GET') {
@@ -212,10 +251,11 @@ const handleApi = async (
 const answerApi = async (
     request: HandlerRequest,
     apiPath: string,
-    files: DiagramFiles
+    files: DiagramFiles,
+    root: string
 ): Promise<HandlerResponse> => {
     try {
-        return await handleApi(request, apiPath, files);
+        return await handleApi(request, apiPath, files, root);
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         if (error instanceof SyntaxError) {
@@ -349,7 +389,12 @@ export const createHandler = (options: SchemaCanvasOptions = {}): Handler => {
 
             const rest = pathname.slice(route.length) || '/';
             if (rest === '/api' || rest.startsWith('/api/')) {
-                return answerApi(request, rest.slice('/api'.length), files);
+                return answerApi(
+                    request,
+                    rest.slice('/api'.length),
+                    files,
+                    config.root
+                );
             }
             return request.method === 'GET' || request.method === 'HEAD'
                 ? answerPage(rest, route)

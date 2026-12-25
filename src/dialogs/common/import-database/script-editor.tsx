@@ -67,6 +67,8 @@ const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
 
 export interface ScriptEditorProps {
     importMethod: ImportMethod;
+    /** The text comes from the project, so nobody is about to paste one */
+    isProjectShown: boolean;
     text: string;
     /** Comes once the typing pauses. */
     onChange: (text: string) => void;
@@ -84,6 +86,7 @@ export interface ScriptEditorProps {
 /** Holds the text to import and tells what is in it. */
 export const ScriptEditor: React.FC<ScriptEditorProps> = ({
     importMethod,
+    isProjectShown,
     text,
     onChange,
     onEdit,
@@ -106,11 +109,17 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
         onPasteRef.current = onPaste;
     }, [onPaste]);
 
+    const isProjectShownRef = useRef(isProjectShown);
     const setUpEditor = useCallback((editor: editor.IStandaloneCodeEditor) => {
         editorRef.current = editor;
         decorationsRef.current = editor.createDecorationsCollection();
         // Ready to paste. Phones would open their keyboard
-        if (window.matchMedia('(pointer: fine)').matches) editor.focus();
+        if (
+            !isProjectShownRef.current &&
+            window.matchMedia('(pointer: fine)').matches
+        ) {
+            editor.focus();
+        }
         editor.onDidPaste(() => {
             const model = editor.getModel();
             if (!model) return;
@@ -167,7 +176,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
                             ...EDITOR_OPTIONS,
                             ariaLabel: t(label),
                             placeholder: t(
-                                `new_diagram_dialog.import_database.editor.empty.${importMethod}`
+                                `new_diagram_dialog.import_database.editor.empty.${isProjectShown ? 'project' : importMethod}`
                             ),
                         }}
                     />

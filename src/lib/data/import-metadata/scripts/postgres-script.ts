@@ -1,8 +1,8 @@
-import { DatabaseClient } from '@/lib/domain/database-clients';
+import { DatabaseClient } from '../../../domain/database-clients';
 import {
     DatabaseEdition,
     databaseEditionToLabelMap,
-} from '@/lib/domain/database-edition';
+} from '../../../domain/database-edition';
 import { buildCatalogQuery } from './postgres-catalog';
 
 /** Leaves out the schemas that belong to the hosting service */

@@ -3,102 +3,78 @@
 Design your database schema at `/schemadesign` on your own development server. Your diagrams are files in your repository, so they are committed, reviewed and merged with your code.
 
 - Draw tables, relationships, views, areas and notes, or edit the same diagram as DBML
-- Import SQL scripts, query results, DBML and JSON
+- Import the schema that your project already has, whatever ORM it uses, or SQL scripts, query results, DBML and JSON
 - Export SQL for PostgreSQL, MySQL, MariaDB, SQL Server, SQLite, ClickHouse, CockroachDB, Oracle, Snowflake and BigQuery, or DBML, JSON and images
 - Development only: it switches itself off when `NODE_ENV` is `production`
-- No accounts, no analytics, no connection to your database, no runtime dependencies
+- No accounts, no analytics, no connection to your database unless you ask for one, no runtime dependencies
 
-## Install
+[![SchemaCanvas in a new Vue project: set it up with one command, start the app as always, open /schemadesign, draw a table, write more of them as DBML, and commit the diagram with the code](https://raw.githubusercontent.com/mantra-gor/schemacanvas/main/media/demo.gif)](https://github.com/mantra-gor/schemacanvas/blob/main/media/demo.mp4)
 
-```bash
-npm install --save-dev @mantra-gor/schemacanvas
-npx schemacanvas init   # optional: creates schemacanvas.config.mjs
-```
+The video uses Vue. It works the same way in other projects. [Watch it in full size](https://github.com/mantra-gor/schemacanvas/blob/main/media/demo.mp4), with a pause button.
 
-You need Node 20.19 or newer.
+## Get started
 
-## Add it to your server
-
-### Vite
-
-```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
-import schemaCanvas from '@mantra-gor/schemacanvas/vite';
-
-export default defineConfig({
-    plugins: [schemaCanvas()],
-});
-```
-
-### Express
-
-```js
-if (process.env.NODE_ENV !== 'production') {
-    const { schemaCanvas } = await import('@mantra-gor/schemacanvas');
-    app.use(schemaCanvas());
-}
-```
-
-Put it before `express.json()`, whose size limit is too small for large diagrams. The dynamic import matters: development dependencies are usually not installed in production.
-
-### NestJS
-
-```ts
-// main.ts, after NestFactory.create()
-if (process.env.NODE_ENV !== 'production') {
-    const { schemaCanvas } = await import('@mantra-gor/schemacanvas');
-    app.use(schemaCanvas());
-}
-```
-
-This is for the default Express platform. Set `NODE_ENV=production` where you deploy; NestJS does not do it for you.
-
-### Next.js (App Router)
-
-```ts
-// app/schemadesign/[[...path]]/route.ts
-export { GET, POST, PATCH, DELETE } from '@mantra-gor/schemacanvas/next';
-```
-
-```js
-// next.config.mjs
-export default {
-    serverExternalPackages: ['@mantra-gor/schemacanvas'],
-};
-```
-
-The folder in `app` and `route` in the config have to be the same. The package has to be installed when you run `next build`; in production the route answers 404.
-
-### Anything else
+Run this in the folder of your project:
 
 ```bash
-npx schemacanvas   # http://localhost:4200/schemadesign
+npx @mantra-gor/schemacanvas init
 ```
 
-This runs the editor on its own server, whatever language or framework your project uses.
+Then start your app as you always do, for example with `npm run dev`. It prints the address of the editor. Open it and draw:
 
-## Configuration
-
-`schemacanvas.config.mjs` in the folder of your project. Every setting is optional.
-
-```js
-import { defineConfig } from '@mantra-gor/schemacanvas';
-
-export default defineConfig({
-    route: '/schemadesign',
-    dir: './schemadesign',
-    allowedHosts: [],
-});
+```text
+➜  SchemaCanvas: http://localhost:3000/schemadesign
 ```
 
-| Setting        | Default          | Meaning                                                                        |
-| -------------- | ---------------- | ------------------------------------------------------------------------------ |
-| `route`        | `/schemadesign`  | Address of the editor                                                          |
-| `dir`          | `./schemadesign` | Folder for the diagrams                                                        |
-| `allowedHosts` | none             | Host names besides `localhost` that may open the editor, such as `my-app.test` |
+It works with development servers that run on Node, such as those of Next.js, Nuxt, TanStack Start, React Router, SvelteKit, Astro, Angular, Vue, React, Preact, NestJS, Express, Fastify, Hono, Koa, and Laravel with Vite. You need Node 20.19 or newer.
 
-The file may also end in `.js`, `.cjs`, `.json`, `.ts` or `.mts`; TypeScript needs Node 22.18 or newer. `schemaCanvas({ ... })` takes the same settings, which win over the file. Restart your server after a change.
+Commit what `init` changed. Your team then has the editor too, after `npm install`.
+
+### If your server does not run on Node
+
+`init` then adds a command that opens the editor by itself: `npm run schemadesign`. In a project without a `package.json`, for example in Python or PHP, you need no setup at all:
+
+```bash
+npx @mantra-gor/schemacanvas
+```
+
+## Change the settings
+
+You do not have to. If you want to, edit `schemacanvas.config.mjs`, which `init` made in the folder of your project, and restart your server.
+
+| Setting        | Default          | Change it to                                                                |
+| -------------- | ---------------- | --------------------------------------------------------------------------- |
+| `route`        | `/schemadesign`  | open the editor at another address of your app                              |
+| `dir`          | `./schemadesign` | keep your diagrams in another folder                                        |
+| `allowedHosts` | none             | open the editor under a name that is not `localhost`, such as `my-app.test` |
+
+## Remove it
+
+```bash
+npx schemacanvas remove
+```
+
+This takes back what `init` did and uninstalls the package. Your diagrams stay.
+
+## Import your schema
+
+Choose **From this project** when you create a diagram or in the **Import** menu. It lists what your project has:
+
+- **Schema files:** SQL migrations, such as those of Prisma, Drizzle, Flyway or goose, SQL scripts, `schema.prisma` and DBML files. In a monorepo it looks in the whole repository. A Prisma schema and its migrations have the same tables, so import only the one marked as recommended.
+- **Databases:** those in your `.env` files and SQLite files. This works with any ORM, also when it defines its tables in code, such as TypeORM, Sequelize, Django or Laravel. You can enter another address, such as `mysql://user:password@localhost:3306/my_db`.
+
+SchemaCanvas connects to a database only when you choose it, reads its structure and changes nothing. It uses the driver of your project, or the command-line client:
+
+| Database                | Package                       | Or the command     |
+| ----------------------- | ----------------------------- | ------------------ |
+| MySQL, MariaDB          | `mysql2`, `mysql`, `mariadb`  | `mysql`, `mariadb` |
+| PostgreSQL, CockroachDB | `pg`, `postgres`              | `psql`             |
+| SQL Server              | `mssql`                       |                    |
+| SQLite                  | none with Node 22.13 or newer | `sqlite3`          |
+
+For other databases choose **Metadata query**: run the query it shows and paste the result.
+
+An import adds tables and does not update those that are there. To see a changed schema, import it into a new diagram.
 
 ## Your diagrams
 
@@ -112,11 +88,13 @@ Each diagram is one file, such as `schemadesign/web-shop.schema.json`. **Commit 
 
 The files describe your design. SchemaCanvas does not change your database: export SQL and use it in your migrations.
 
-If a tool restarts your server when a `.json` file changes, let it ignore them, for example `nodemon --ignore '*.schema.json'`. The Vite plugin does this by itself.
-
 ## Security
 
 The editor has no sign-in, and it writes files. It therefore answers only when it is opened as `localhost` (or a name in `allowedHosts`), refuses requests from other websites, and does nothing in production. These checks do not replace a sign-in: do not make your development server public.
+
+## Add it by hand
+
+If `init` does not suit your project, or you want the editor in your own code, see [SETUP.md](SETUP.md).
 
 ## Development of this package
 

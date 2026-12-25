@@ -16,14 +16,15 @@ const errorCodes: readonly string[] = [
     'diagram_missing',
 ] satisfies StorageErrorCode[];
 
-const request = async <T>(
+/** Asks the server of this package (server/handler.ts) */
+export const apiRequest = async <T>(
     method: string,
     path: string,
     body?: unknown
 ): Promise<T> => {
     let response: Response;
     try {
-        response = await fetch(`${APP_ROUTE}/api/diagrams${path}`, {
+        response = await fetch(`${APP_ROUTE}/api${path}`, {
             method,
             headers: {
                 'X-SchemaCanvas': '1',
@@ -49,7 +50,8 @@ const request = async <T>(
     );
 };
 
-const pathOf = (id: string) => `/${encodeURIComponent(id)}`;
+const DIAGRAMS = '/diagrams';
+const pathOf = (id: string) => `${DIAGRAMS}/${encodeURIComponent(id)}`;
 
 const withDates = <T extends { createdAt: Date; updatedAt: Date }>(
     value: T
@@ -59,31 +61,31 @@ const withDates = <T extends { createdAt: Date; updatedAt: Date }>(
     updatedAt: new Date(value.updatedAt),
 });
 
-/** The server of this package (server/handler.ts), which keeps the files */
+/** The server keeps the diagrams as files */
 export const storageApi = {
     list: async (): Promise<{
         diagrams: DiagramSummary[];
         problems: FileProblem[];
     }> => {
-        const { diagrams, problems } = await request<{
+        const { diagrams, problems } = await apiRequest<{
             diagrams: DiagramSummary[];
             problems: FileProblem[];
-        }>('GET', '');
+        }>('GET', DIAGRAMS);
         return { diagrams: diagrams.map(withDates), problems };
     },
 
     get: async (id: string): Promise<Diagram | undefined> => {
-        const diagram = await request<Diagram | null>('GET', pathOf(id));
+        const diagram = await apiRequest<Diagram | null>('GET', pathOf(id));
         return diagram ? withDates(diagram) : undefined;
     },
 
     add: async (diagram: Diagram): Promise<void> => {
-        await request('POST', '', diagram);
+        await apiRequest('POST', DIAGRAMS, diagram);
     },
 
     /** Resolves with the time of the version that was changed. */
     change: async (id: string, changes: DiagramChanges): Promise<Date> => {
-        const { previousUpdatedAt } = await request<{
+        const { previousUpdatedAt } = await apiRequest<{
             previousUpdatedAt: string;
         }>('PATCH', pathOf(id), {
             ...changes,
@@ -99,6 +101,6 @@ export const storageApi = {
     },
 
     remove: async (id: string): Promise<void> => {
-        await request('DELETE', pathOf(id));
+        await apiRequest('DELETE', pathOf(id));
     },
 };

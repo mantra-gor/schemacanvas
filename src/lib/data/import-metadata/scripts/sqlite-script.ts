@@ -1,5 +1,5 @@
-import { DatabaseClient } from '@/lib/domain/database-clients';
-import { DatabaseEdition } from '@/lib/domain/database-edition';
+import { DatabaseClient } from '../../../domain/database-clients';
+import { DatabaseEdition } from '../../../domain/database-edition';
 
 /** Leaves out the tables that SQLite and Cloudflare D1 keep for themselves */
 const ownTables = (alias: string) =>

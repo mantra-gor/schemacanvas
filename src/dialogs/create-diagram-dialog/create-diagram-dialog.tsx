@@ -47,6 +47,7 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
         useState<DatabaseType>(FIRST_DATABASE);
     const [databaseEdition, setDatabaseEdition] = useState<DatabaseEdition>();
     const [importMethod, setImportMethod] = useState<ImportMethod>('query');
+    const [isProjectShown, setIsProjectShown] = useState(false);
     const [scriptResult, setScriptResult] = useState('');
     const [parsedMetadata, setParsedMetadata] = useState<DatabaseMetadata>();
     const [diagramNumber, setDiagramNumber] = useState(1);
@@ -97,6 +98,14 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
             closeCreateDiagramDialog,
             navigate,
         ]
+    );
+
+    const takeDatabase = useCallback(
+        (databaseType: DatabaseType, databaseEdition?: DatabaseEdition) => {
+            setDatabaseType(databaseType);
+            setDatabaseEdition(databaseEdition);
+        },
+        []
     );
 
     const createEmptyDiagram = () =>
@@ -186,7 +195,10 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
                         isFirstVisit={!hasExistingDiagram}
                         onCreateEmpty={createEmptyDiagram}
                         onImport={(method, edition) => {
-                            setImportMethod(method);
+                            setIsProjectShown(method === 'project');
+                            setImportMethod(
+                                method === 'project' ? 'query' : method
+                            );
                             setDatabaseEdition(edition);
                             setStep(CreateDiagramDialogStep.IMPORT_DATABASE);
                         }}
@@ -205,6 +217,9 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
                         scriptResult={scriptResult}
                         setScriptResult={setScriptResult}
                         onImport={importOrSelectTables}
+                        isProjectShown={isProjectShown}
+                        setIsProjectShown={setIsProjectShown}
+                        onDatabaseFound={takeDatabase}
                         onCreateEmptyDiagram={createEmptyDiagram}
                         goBack={() => {
                             setDatabaseEdition(undefined);

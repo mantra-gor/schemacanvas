@@ -121,6 +121,7 @@ export const en = {
                 duplicate_diagram: 'Duplicate diagram',
                 rename_diagram: 'Rename diagram',
                 import_metadata_query: 'Database metadata query',
+                import_project: 'From this project',
             },
             edit: {
                 edit: 'Edit',
@@ -428,6 +429,9 @@ export const en = {
             start: {
                 title: 'How do you want to start?',
                 empty_description: 'A blank canvas to add tables to.',
+                project: 'From this project',
+                project_description:
+                    'Use its migrations, schema files or database, whatever ORM it has.',
                 query_description:
                     'Run one query in {{database}} and paste what it returns.',
                 query_editions: 'Or for',
@@ -439,6 +443,7 @@ export const en = {
                     'Open a diagram that was saved as a JSON file.',
             },
             methods: {
+                project: 'Project',
                 query: 'Metadata query',
                 ddl: 'SQL script',
                 dbml: 'DBML',
@@ -508,11 +513,40 @@ export const en = {
                 editor: {
                     query: 'Query result',
                     empty: {
+                        project:
+                            'Choose a schema of your project to see it here',
                         query: 'Paste the result of the query here, or drop a file',
                         ddl: 'Paste an SQL script here, or drop a file',
                         dbml: 'Paste DBML here, or drop a file',
                     },
                     drop: 'Drop the file to open it',
+                },
+                project: {
+                    files: 'Schema files',
+                    no_files:
+                        'Found no SQL migrations, SQL scripts, Prisma schema or DBML file.',
+                    not_complete:
+                        'This project is very large, so not all of its folders were searched.',
+                    kinds: {
+                        prisma_one: 'Prisma schema',
+                        prisma_other: 'Prisma schema, {{count}} files',
+                        migrations_one: '{{count}} SQL migration',
+                        migrations_other: '{{count}} SQL migrations',
+                        sql_one: 'SQL script',
+                        sql_other: 'SQL scripts',
+                        dbml_one: 'DBML',
+                        dbml_other: 'DBML',
+                    },
+                    recommended: 'Recommended',
+                    same_tables:
+                        'The same tables as {{path}}. Import only one of them.',
+                    databases: 'Databases',
+                    databases_hint:
+                        'Works with any ORM: the tables are read from the running database, and only when you choose it. Nothing in it is changed.',
+                    address: 'Another database',
+                    address_hint:
+                        'An address, or the path of an SQLite file. It is not saved.',
+                    read: 'Read',
                 },
                 line: 'Line {{line}}',
                 more_errors_one: '{{count}} more error',
