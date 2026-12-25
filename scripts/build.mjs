@@ -11,7 +11,7 @@ const common = {
     bundle: true,
     platform: 'node',
     target: 'node20',
-    external: ['vite', 'schemacanvas'],
+    external: ['vite'],
     logLevel: 'info',
 };
 const entryPoints = ['index', 'vite', 'next'].map(

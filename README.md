@@ -11,7 +11,7 @@ Design your database schema at `/schemadesign` on your own development server. Y
 ## Install
 
 ```bash
-npm install --save-dev schemacanvas
+npm install --save-dev @mantra-gor/schemacanvas
 npx schemacanvas init   # optional: creates schemacanvas.config.mjs
 ```
 
@@ -24,7 +24,7 @@ You need Node 20.19 or newer.
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
-import schemaCanvas from 'schemacanvas/vite';
+import schemaCanvas from '@mantra-gor/schemacanvas/vite';
 
 export default defineConfig({
     plugins: [schemaCanvas()],
@@ -35,7 +35,7 @@ export default defineConfig({
 
 ```js
 if (process.env.NODE_ENV !== 'production') {
-    const { schemaCanvas } = await import('schemacanvas');
+    const { schemaCanvas } = await import('@mantra-gor/schemacanvas');
     app.use(schemaCanvas());
 }
 ```
@@ -47,7 +47,7 @@ Put it before `express.json()`, whose size limit is too small for large diagrams
 ```ts
 // main.ts, after NestFactory.create()
 if (process.env.NODE_ENV !== 'production') {
-    const { schemaCanvas } = await import('schemacanvas');
+    const { schemaCanvas } = await import('@mantra-gor/schemacanvas');
     app.use(schemaCanvas());
 }
 ```
@@ -58,13 +58,13 @@ This is for the default Express platform. Set `NODE_ENV=production` where you de
 
 ```ts
 // app/schemadesign/[[...path]]/route.ts
-export { GET, POST, PATCH, DELETE } from 'schemacanvas/next';
+export { GET, POST, PATCH, DELETE } from '@mantra-gor/schemacanvas/next';
 ```
 
 ```js
 // next.config.mjs
 export default {
-    serverExternalPackages: ['schemacanvas'],
+    serverExternalPackages: ['@mantra-gor/schemacanvas'],
 };
 ```
 
@@ -83,7 +83,7 @@ This runs the editor on its own server, whatever language or framework your proj
 `schemacanvas.config.mjs` in the folder of your project. Every setting is optional.
 
 ```js
-import { defineConfig } from 'schemacanvas';
+import { defineConfig } from '@mantra-gor/schemacanvas';
 
 export default defineConfig({
     route: '/schemadesign',

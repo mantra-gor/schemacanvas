@@ -11,7 +11,7 @@ const HELP = `Usage:
   schemacanvas init            Create schemacanvas.config.mjs
 `;
 
-const CONFIG = `import { defineConfig } from 'schemacanvas';
+const CONFIG = `import { defineConfig } from '@mantra-gor/schemacanvas';
 
 export default defineConfig({
     // The address of the editor on your development server
@@ -30,7 +30,7 @@ const init = async () => {
     const name = CONFIG_FILES.find((file) => file.endsWith('.mjs'))!;
     await writeFile(path.resolve(name), CONFIG, { flag: 'wx' });
     console.log(`Created ${name}. Next, add the editor to your server:
-https://www.npmjs.com/package/schemacanvas#add-it-to-your-server`);
+https://www.npmjs.com/package/@mantra-gor/schemacanvas#add-it-to-your-server`);
 };
 
 const serve = async (port: number) => {
