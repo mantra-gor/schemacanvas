@@ -1,6 +1,6 @@
 {
     "name": "@mantra-gor/schemacanvas",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Design your database schema at /schemadesign on your development server. Diagrams are files in your repository.",
     "keywords": [
         "database",
